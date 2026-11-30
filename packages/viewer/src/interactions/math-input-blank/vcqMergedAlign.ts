@@ -13,11 +13,17 @@ type ColumnTrack = { separator?: "." | "," | "" };
 type ColumnSlot = { column: number; token: string | null };
 type ColumnAlign = "left" | "center" | "right";
 
+/** 자릿수 칸에 한 글자씩 놓을 수 있는 수. 분수·식은 해당하지 않는다. */
+export function isMergedPlaceValueText(content: string): boolean {
+  const value = stripOuterMathDelimiters(content);
+  if (!value) return false;
+  return /^[+\-−]?(?:\d+(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?)$/.test(value);
+}
+
 function tokenizeColumnContent(content: string): string[] | null {
   const value = stripOuterMathDelimiters(content);
   if (!value) return [];
-  const isSimpleNumber = /^[+\-−]?(?:\d+(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?)$/.test(value);
-  if (!isSimpleNumber) return null;
+  if (!isMergedPlaceValueText(content)) return null;
   return Array.from(value);
 }
 
@@ -139,6 +145,31 @@ function readMergedColumnTracks(element: Element): ColumnTrack[] {
   return tracks;
 }
 
+function columnTracksForMerge(element: Element, colSpan: number): ColumnTrack[] {
+  const tracks = readMergedColumnTracks(element);
+  return tracks.length >= 2 ? tracks : Array.from({ length: colSpan }, () => ({}));
+}
+
+/** 소수점 열이 있으면 가운데 정렬을 오른쪽으로 바꾼다. 숫자 배치와 같다. */
+function alignForMergedColumns(
+  element: Element,
+  columns: readonly ColumnTrack[],
+  alignClass?: string
+): ColumnAlign {
+  const hasSeparator = columns.some((column) => column.separator !== undefined);
+  const align = readMergedContentAlign(element, alignClass);
+  if (hasSeparator && align === "center" && !isUnalignedResponseBlank(element)) return "right";
+  return align;
+}
+
+export function mergedFallbackAlign(
+  element: Element,
+  colSpan: number,
+  alignClass?: string
+): ColumnAlign {
+  return alignForMergedColumns(element, columnTracksForMerge(element, colSpan), alignClass);
+}
+
 export function alignMergedColumnContent(
   content: string,
   element: Element,
@@ -148,15 +179,8 @@ export function alignMergedColumnContent(
   if (isVcqFlowMerge(element)) return null;
   const tokens = tokenizeColumnContent(content);
   if (!tokens?.length || colSpan < 2) return null;
-  const tracks = readMergedColumnTracks(element);
-  const columns: ColumnTrack[] =
-    tracks.length >= 2 ? tracks : Array.from({ length: colSpan }, () => ({}));
-  const hasSeparator = columns.some((column) => column.separator !== undefined);
-  let align = readMergedContentAlign(element, alignClass);
-  if (hasSeparator && align === "center" && !isUnalignedResponseBlank(element)) {
-    align = "right";
-  }
-  return alignColumnTokens(tokens, columns, align);
+  const columns = columnTracksForMerge(element, colSpan);
+  return alignColumnTokens(tokens, columns, alignForMergedColumns(element, columns, alignClass));
 }
 
 function isUnalignedResponseBlank(element: Element): boolean {

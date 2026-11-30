@@ -19,7 +19,11 @@ import { isMathLatexAnswer } from "../../utils";
 import { markerSlotWidthEm } from "./mathBlankLatex";
 import { measureDisplayContent, measureTextContentWidth, readBoxExtras } from "./slotMeasure";
 import { type BlankVariant, getBlankVariantClass } from "./utils";
-import { alignMergedColumnContent } from "./vcqMergedAlign";
+import {
+  alignMergedColumnContent,
+  isMergedPlaceValueText,
+  mergedFallbackAlign,
+} from "./vcqMergedAlign";
 
 type MergedBlankSlotProps = {
   id: string;
@@ -91,6 +95,58 @@ function clearMergedColumnWidths(grid: HTMLElement) {
   }
 }
 
+/** `0.2em`처럼 단위가 있는 길이를 그리드 글자 기준 픽셀로 바꾼다. */
+function readGridLengthPx(grid: HTMLElement, raw: string): number {
+  const value = raw.trim();
+  if (!value || value === "0") return 0;
+  const probe = document.createElement("span");
+  probe.style.position = "absolute";
+  probe.style.visibility = "hidden";
+  probe.style.pointerEvents = "none";
+  probe.style.width = value;
+  grid.appendChild(probe);
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}
+
+function fitMergedFallbackHeight(box: HTMLElement, contentH: number) {
+  const cell = box.closest<HTMLElement>(".qti-ext-vcq-cell--merged");
+  const grid = box.closest<HTMLElement>(".qti-ext-vcq-grid");
+  if (!cell || cell === box || !grid) return;
+  const clear = () => {
+    box.style.height = "";
+    box.style.minHeight = "";
+    box.style.maxHeight = "";
+    box.style.top = "";
+    box.style.bottom = "";
+    cell.style.minHeight = "";
+  };
+  if (!(contentH > 0)) {
+    clear();
+    return;
+  }
+  const { padY, borderY } = readBoxExtras(getComputedStyle(box));
+  const blank = readGridLengthPx(
+    grid,
+    getComputedStyle(grid).getPropertyValue("--vcq-blank-box-size")
+  );
+  const needed = Math.ceil(contentH + padY + borderY);
+  if (needed <= blank + 0.5) {
+    clear();
+    return;
+  }
+  const inset = readGridLengthPx(grid, getComputedStyle(grid).getPropertyValue("--vcq-box-inset"));
+  box.style.height = `${needed}px`;
+  box.style.minHeight = `${needed}px`;
+  box.style.maxHeight = "none";
+  if (getComputedStyle(box).position === "absolute") {
+    box.style.top = `calc((100% - ${needed}px) / 2)`;
+    box.style.bottom = "auto";
+  }
+  cell.style.minHeight = `${Math.ceil(needed + inset * 2)}px`;
+}
+
 /**
  * 한 그리드의 fallback을 한 번에 맞춘다.
  * 빈칸이 걸친 열의 합보다 넓으면 그 열들에 넘치는 너비를 나눠 `--vcq-col-N-merged`로 같이 키운다.
@@ -140,7 +196,10 @@ function syncMergedFallbackGrid(grid: HTMLElement) {
       let boxWidth = 0;
       let cellNeed = 0;
       if (small) {
-        const inset = parseFloat(getComputedStyle(grid).getPropertyValue("--vcq-box-inset")) || 0;
+        const inset = readGridLengthPx(
+          grid,
+          getComputedStyle(grid).getPropertyValue("--vcq-box-inset")
+        );
         const insetX = inset * 2;
         if (targetW <= Math.max(0, floor - insetX) + 0.5) continue;
         boxWidth = Math.ceil(targetW);
@@ -244,11 +303,19 @@ export function MergedBlankSlot({
   const flowMerge = isVcqFlowMerge(contextElement);
   const slots = alignMergedColumnContent(text, contextElement, mergedColSpan, alignClass);
   const isFallback = !slots;
+  const formulaFallback = isFallback && !isMergedPlaceValueText(text);
+  const formulaAlign = formulaFallback
+    ? mergedFallbackAlign(contextElement, mergedColSpan, alignClass)
+    : null;
   const flowMinWidth = flowMerge ? markerSlotWidthEm(widthCh) : undefined;
-  /** 임베디드 키패드가 알린 렌더 너비. 열에 못 나누는 값(fallback)일 때 칸 너비로 쓴다. */
-  const [inputContentWidth, setInputContentWidth] = useState(0);
+  const [inputContentSize, setInputContentSize] = useState<MathKeyboardContentSize>({
+    width: 0,
+    height: 0,
+  });
   const handleInputContentSize = useCallback((size: MathKeyboardContentSize) => {
-    setInputContentWidth((prev) => (prev === size.width ? prev : size.width));
+    setInputContentSize((prev) =>
+      prev.width === size.width && prev.height === size.height ? prev : size
+    );
   }, []);
 
   useLayoutEffect(() => {
@@ -262,10 +329,21 @@ export function MergedBlankSlot({
     const contentWidth = useKeypad
       ? value === ""
         ? 0
-        : inputContentWidth
+        : inputContentSize.width
       : measureTextContentWidth(field, value);
     applyMergedFallbackWidth(input, contentWidth, flowMinWidth);
-  }, [displayOnly, flowMinWidth, inputContentWidth, isFallback, isReadOnly, useKeypad, value]);
+    fitMergedFallbackHeight(input, formulaFallback && useKeypad ? inputContentSize.height : 0);
+  }, [
+    displayOnly,
+    flowMinWidth,
+    formulaFallback,
+    inputContentSize.height,
+    inputContentSize.width,
+    isFallback,
+    isReadOnly,
+    useKeypad,
+    value,
+  ]);
 
   useEffect(() => {
     if (displayOnly || !isReadOnly) return;
@@ -289,6 +367,7 @@ export function MergedBlankSlot({
       }
       applied = true;
       applyMergedFallbackWidth(box, size.w, flowMinWidth);
+      fitMergedFallbackHeight(box, formulaFallback ? size.h : 0);
       return true;
     };
 
@@ -311,7 +390,7 @@ export function MergedBlankSlot({
       observer.disconnect();
       window.cancelAnimationFrame(frame);
     };
-  }, [displayOnly, flowMinWidth, isFallback, isReadOnly, text]);
+  }, [displayOnly, flowMinWidth, formulaFallback, isFallback, isReadOnly, text]);
 
   return (
     <>
@@ -368,6 +447,8 @@ export function MergedBlankSlot({
             "qti-ext-input-blank qti-ext-text-entry-input qti-ext-vcq-merged-input",
             useKeypad && "qti-ext-vcq-merged-input--keypad",
             isFallback && "qti-ext-vcq-merged-input--fallback",
+            formulaAlign === "left" && "qti-ext-vcq-merged-fallback-align-left",
+            formulaAlign === "right" && "qti-ext-vcq-merged-fallback-align-right",
             stateClassName,
             isFallback && alignClass
           )}
@@ -397,15 +478,22 @@ export function MergedBlankSlot({
               ariaLabel={`${id} 입력`}
             />
           ) : (
-            <input
-              className="qti-ext-input-blank__field"
-              type="text"
-              size={1}
-              value={value}
-              data-response-identifier={id}
-              aria-label={`${id} 입력`}
-              onChange={(event) => onChange(id, event.target.value)}
-            />
+            <>
+              <input
+                className="qti-ext-input-blank__field"
+                type="text"
+                size={1}
+                value={value}
+                data-response-identifier={id}
+                aria-label={`${id} 입력`}
+                onChange={(event) => onChange(id, event.target.value)}
+              />
+              {isFallback && value ? (
+                <span className="qti-ext-mathfield" aria-hidden="true">
+                  {value}
+                </span>
+              ) : null}
+            </>
           )}
           {showPencil ? <Pencil className="qti-ext-text-entry-pencil" aria-hidden="true" /> : null}
         </span>

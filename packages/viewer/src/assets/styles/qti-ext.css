@@ -1511,6 +1511,20 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   max-height: 80%;
 }
 
+/* 병합 입력은 inline-grid라 50%가 패딩 안쪽 칸을 기준으로 잡혀 연필이 오른쪽·아래로 밀린다.
+   테두리 안쪽 전체를 기준으로 가운데에 둔다. */
+.qti-ext-vcq-grid .qti-ext-vcq-merged-input > .qti-ext-text-entry-pencil {
+  inset: 0;
+
+  grid-area: auto;
+
+  max-width: none;
+  max-height: none;
+  margin: auto;
+
+  transform: none;
+}
+
 .qti-text-entry__control:focus-within > .qti-ext-text-entry-pencil,
 .qti-ext-input-blank:focus-within > .qti-ext-text-entry-pencil,
 .qti-ext-vcq-cell--blank:focus-within .qti-ext-text-entry-pencil,
@@ -5031,7 +5045,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
    absolute라 상자가 셀을 못 늘리므로, 셀 최소 높이를 일반 빈칸 행(상자 + 위아래 패딩)에 맞춘다.
    다음 행의 가로선은 그 높이만큼 아래로 내려간다.
    inset이 커진 셀에 맞춰 상자를 늘리지 않도록 높이를 고정하고 세로 가운데에 둔다.
-   narrow-division의 `... > .qti-ext-vcq-cell`(0,4,0)이 뒤에서 24px로 덮으므로
+   narrow-division의 `... > .qti-ext-vcq-cell`(0,4,0)이 뒤에서 칸 높이로 덮으므로
    `.qti-ext-vcq-cell`을 더해 특이도(0,5,0)로 이긴다. */
 .qti-ext-vcq-grid--size-small
   .qti-ext-vcq-cell--merged:not(:has(.qti-ext-math-input-blank--vcq-formula))
@@ -5227,23 +5241,23 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 }
 
 .qti-ext-vcq-grid.qti-ext-vcq-grid--size-small {
-  --vcq-pad: 4px;
-  --vcq-box-inset: 3px;
-  --vcq-regular-box-inset: 4px;
-  --vcq-cell: calc(24px - 2 * var(--vcq-pad));
-
-  /* 작은 그리드는 에디터처럼 열 너비와 행 높이가 같다(별도 축소 없음). */
+  /* 저작도구와 같은 글자 비율. 칸 150%, 안쪽 여백 20%, 좁은 열 75%, 좁은 행 115%.
+     트랙은 내용과 여백의 합이라 테마 글자가 바뀌어도 칸 비율이 유지된다.
+     빈칸 상자는 그 칸 안에 둔다. 상자만 넓으면 그 열만 늘어 자릿수가 밀린다. */
+  --vcq-pad: 0.2em;
+  --vcq-box-inset: 0.2em;
+  --vcq-regular-box-inset: 0.2em;
+  --vcq-cell: calc(1.5em - 2 * var(--vcq-pad));
   --vcq-col: var(--vcq-cell);
-
-  /* 일반 빈칸 너비는 열(16px)이 아니라 박스 높이(1.6em)와 같은 정사각으로 둔다. */
-  --vcq-blank-box-col: var(--vcq-blank-box-size);
-  --vcq-row-narrow: calc(18px - 2 * var(--vcq-pad));
-  --vcq-narrow: calc(12px - 2 * var(--vcq-pad));
-  --vcq-narrow-box-nudge: 4px;
+  --vcq-blank-box-size: var(--vcq-cell);
+  --vcq-blank-box-col: var(--vcq-col);
+  --vcq-row-narrow: calc(1.15em - 2 * var(--vcq-pad));
+  --vcq-narrow: calc(0.75em - 2 * var(--vcq-pad));
+  --vcq-narrow-box-nudge: 0.1em;
   --vcq-narrow-box-inset: 50% auto auto 50%;
-  --vcq-narrow-box-size: 10px;
-  --vcq-narrow-box-min: 10px;
-  --vcq-narrow-box-max: 10px;
+  --vcq-narrow-box-size: 0.9em;
+  --vcq-narrow-box-min: 0.9em;
+  --vcq-narrow-box-max: 0.9em;
   --vcq-narrow-box-transform: translate(
     -50%,
     calc(-50% + var(--vcq-narrow-box-nudge))
@@ -5982,7 +5996,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   .qti-ext-vcq-cell--blank:not(.qti-ext-vcq-col--narrow)
   .qti-ext-input-blank--display
   .qti-ext-mathfield {
-  font-size: 12px;
+  font-size: 0.95em;
 }
 
 .qti-ext-vcq-grid
@@ -6603,7 +6617,13 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 @supports (grid-template-columns: subgrid) {
   .qti-ext-vcq-grid--shared-cols
     > .qti-ext-vcq-row
-    > .qti-ext-vcq-cell--merged {
+    > .qti-ext-vcq-cell--merged,
+  .qti-ext-vcq-grid--overlay-grid
+    > .qti-ext-vcq-row
+    > .qti-ext-vcq-cell--merged:not(
+      [data-vcq-content-layout="flow"],
+      :has(.qti-ext-math-input-blank--vcq-formula)
+    ) {
     grid-template-columns: subgrid;
   }
 }
@@ -6698,6 +6718,17 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   visibility: hidden;
 }
 
+/* 분수·식은 자릿수 열 안에 두고, 숫자와 같은 쪽(소수점이 있으면 오른쪽)에 붙인다. */
+.qti-ext-vcq-merged-input--fallback.qti-ext-vcq-merged-fallback-align-left
+  .qti-ext-math-keyboard-value {
+  justify-content: flex-start;
+}
+
+.qti-ext-vcq-merged-input--fallback.qti-ext-vcq-merged-fallback-align-right
+  .qti-ext-math-keyboard-value {
+  justify-content: flex-end;
+}
+
 .qti-ext-vcq-cell--merged
   .qti-ext-vcq-merged-input.qti-ext-vcq-merged-input--fallback {
   position: var(--vcq-merged-fallback-position);
@@ -6720,6 +6751,27 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 
   caret-color: auto;
   -webkit-text-fill-color: currentcolor;
+}
+
+/* 자릿수를 넘는 글자는 입력칸이 아니라 일반 빈칸과 같은 패딩 영역에 둔다.
+   상자 높이와 글자 크기는 바꾸지 않는다. */
+.qti-ext-vcq-merged-input--fallback > .qti-ext-input-blank__field {
+  -webkit-text-fill-color: transparent;
+}
+
+.qti-ext-vcq-cell--merged .qti-ext-vcq-merged-input--fallback > .qti-ext-mathfield {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+
+  font-size: inherit;
+  line-height: 1;
+  white-space: nowrap;
+
+  transform: translate(-50%, -50%);
+
+  pointer-events: none;
 }
 
 /* 일반 그리드 병합 빈칸은 처음부터 셀 너비만큼 차지한다. 높이는 일반 빈칸과 같다. */

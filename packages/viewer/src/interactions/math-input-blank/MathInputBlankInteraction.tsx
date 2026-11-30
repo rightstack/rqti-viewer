@@ -276,7 +276,9 @@ function useVcqIntrinsicColumn(
       window.requestAnimationFrame(() => measure(true));
     };
 
-    const resizeObserver = new ResizeObserver(() => measure());
+    // 포커스가 남아 있어도 글자를 지우면 열 너비를 바로 줄인다.
+    // 같은 열을 쓰는 병합셀이 블러 전까지 넓게 남지 않게 한다.
+    const resizeObserver = new ResizeObserver(() => measure(true));
     resizeObserver.observe(
       root.querySelector<HTMLElement>(
         ".qti-ext-math-blank-inline--vcq-standalone, .qti-ext-math-blank-formula, .qti-ext-mathfield, .qti-ext-input-blank__label"
