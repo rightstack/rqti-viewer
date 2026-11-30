@@ -3285,6 +3285,21 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   background-color: transparent;
 }
 
+/* 나눗셈 곡선·가로선은 left: -nudge 로 트랙 밖에 그려진다.
+   컨테이너 패딩이 0이면 그 돌출이 qti-ext-container 밖으로 나간다.
+   그리드 왼쪽 패딩에 흡수해 숫자와의 간격은 유지한다.
+   피드백 padding 단축 속성보다 뒤에 둔다. */
+.qti-ext-vcq-grid:has(> .qti-ext-vcq-division-bar-track) {
+  padding-left: calc(var(--vcq-div-nudge) + var(--vcq-div-stroke));
+}
+
+.qti-ext-feedback-inline
+  .qti-ext-vcq-grid:has(> .qti-ext-vcq-division-bar-track),
+.qti-ext-feedback-sections
+  .qti-ext-vcq-grid:has(> .qti-ext-vcq-division-bar-track) {
+  padding-left: max(0.4em, calc(var(--vcq-div-nudge) + var(--vcq-div-stroke)));
+}
+
 /* ========================================
              Feedback Icon - 정답/오답 아이콘
              ======================================== */
