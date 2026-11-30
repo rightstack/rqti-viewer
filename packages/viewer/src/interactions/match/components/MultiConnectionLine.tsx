@@ -12,10 +12,23 @@ interface MultiConnectionLineProps {
   pairs: AdjacentPair[];
   allChoices: MatchingOptionType[][];
   isSubmit: boolean;
+  /** 응시 중일 때만 전달. 선을 누르면 그 쌍만 해제한다. */
+  onRemovePair?: (leftId: string, rightId: string, pairIndex: number) => void;
 }
 
-const MultiConnectionLine = ({ pairs, allChoices, isSubmit }: MultiConnectionLineProps) => {
+const MultiConnectionLine = ({
+  pairs,
+  allChoices,
+  isSubmit,
+  onRemovePair,
+}: MultiConnectionLineProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
+  const onRemovePairRef = useRef(onRemovePair);
+  const canRemovePair = Boolean(onRemovePair);
+
+  useEffect(() => {
+    onRemovePairRef.current = onRemovePair;
+  }, [onRemovePair]);
 
   const measureAndDraw = useCallback(() => {
     if (!svgRef.current) return;
@@ -58,9 +71,36 @@ const MultiConnectionLine = ({ pairs, allChoices, isSubmit }: MultiConnectionLin
 
     if (pairs.length === 0) return;
 
-    // Portal(모달) 안에서만 찾기: SVG와 같은 match 컨테이너 내부에서만 쿼리
-    const root = svg.parentElement;
+    // SVG의 부모의 부모(grid)에서 점을 찾는다. 선택지 열은 SVG 래퍼의 형제다.
+    const root = svg.parentElement?.parentElement ?? svg.parentElement;
     if (!root) return;
+
+    const appendLine = (pair: AdjacentPair, x1: number, y1: number, x2: number, y2: number) => {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", x1.toString());
+      line.setAttribute("y1", y1.toString());
+      line.setAttribute("x2", x2.toString());
+      line.setAttribute("y2", y2.toString());
+      line.setAttribute("class", "qti-ext-match-line");
+      line.style.strokeDasharray = "0 1000";
+      line.style.animation = "qti-ext-draw-line 0.3s ease-out forwards";
+      svg.appendChild(line);
+
+      if (!canRemovePair) return;
+
+      const hit = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      hit.setAttribute("x1", x1.toString());
+      hit.setAttribute("y1", y1.toString());
+      hit.setAttribute("x2", x2.toString());
+      hit.setAttribute("y2", y2.toString());
+      hit.setAttribute("class", "qti-ext-match-line-hit");
+      hit.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onRemovePairRef.current?.(pair.leftId, pair.rightId, pair.pairIndex);
+      });
+      svg.appendChild(hit);
+    };
 
     pairs.forEach((pair) => {
       const leftPointElement = root.querySelector(
@@ -85,15 +125,7 @@ const MultiConnectionLine = ({ pairs, allChoices, isSubmit }: MultiConnectionLin
         const endX = (rightRect.left - svgRect.left) / scale;
         const endY = (rightRect.top + rightRect.height / 2 - svgRect.top) / scale;
 
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", startX.toString());
-        line.setAttribute("y1", startY.toString());
-        line.setAttribute("x2", endX.toString());
-        line.setAttribute("y2", endY.toString());
-        line.setAttribute("class", "qti-ext-match-line");
-        line.style.strokeDasharray = "0 1000";
-        line.style.animation = "qti-ext-draw-line 0.3s ease-out forwards";
-        svg.appendChild(line);
+        appendLine(pair, startX, startY, endX, endY);
         return;
       }
 
@@ -107,17 +139,9 @@ const MultiConnectionLine = ({ pairs, allChoices, isSubmit }: MultiConnectionLin
       const endX = (rightRect.left + rightRect.width / 2 - svgRect.left) / scale;
       const endY = (rightRect.top + rightRect.height / 2 - svgRect.top) / scale;
 
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("x1", startX.toString());
-      line.setAttribute("y1", startY.toString());
-      line.setAttribute("x2", endX.toString());
-      line.setAttribute("y2", endY.toString());
-      line.setAttribute("class", "qti-ext-match-line");
-      line.style.strokeDasharray = "0 1000";
-      line.style.animation = "qti-ext-draw-line 0.3s ease-out forwards";
-      svg.appendChild(line);
+      appendLine(pair, startX, startY, endX, endY);
     });
-  }, [pairs, allChoices, isSubmit]);
+  }, [pairs, allChoices, isSubmit, canRemovePair]);
 
   useEffect(() => {
     measureAndDraw();

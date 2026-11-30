@@ -9,6 +9,8 @@ interface ConnectionLineProps {
   correctPairs: MatchingPairType[];
   submitMatchedPairs?: MatchingPairType[];
   isSubmit: boolean;
+  /** 응시 중일 때만 전달. 선을 누르면 그 쌍만 해제한다. */
+  onRemovePair?: (leftId: string, rightId: string) => void;
 }
 
 /** dot/SVG는 getBoundingClientRect로 시각적 중심(transform 반영)을 구한 뒤, SVG 기준 좌표로 변환 */
@@ -32,6 +34,8 @@ function getDotCenterInSvgSpace(
 
 export interface LineDatum {
   key: string;
+  leftId: string;
+  rightId: string;
   x1: number;
   y1: number;
   x2: number;
@@ -47,6 +51,7 @@ const ConnectionLine = ({
   correctPairs,
   submitMatchedPairs = [],
   isSubmit,
+  onRemovePair,
 }: ConnectionLineProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const [lineData, setLineData] = useState<LineDatum[]>([]);
@@ -83,6 +88,8 @@ const ConnectionLine = ({
 
       next.push({
         key: `${pair.leftId}-${pair.rightId}`,
+        leftId: pair.leftId,
+        rightId: pair.rightId,
         x1: start.x,
         y1: start.y,
         x2: end.x,
@@ -111,18 +118,29 @@ const ConnectionLine = ({
   return (
     <svg ref={svgRef} className="qti-ext-match-svg">
       {lineData.map((line) => (
-        <line
-          key={line.key}
-          x1={line.x1}
-          y1={line.y1}
-          x2={line.x2}
-          y2={line.y2}
-          className={cn(
-            "qti-ext-match-line",
-            line.isCorrect && "qti-ext-match-line-correct",
-            line.isIncorrect && "qti-ext-match-line-incorrect"
-          )}
-        />
+        <g key={line.key}>
+          <line
+            x1={line.x1}
+            y1={line.y1}
+            x2={line.x2}
+            y2={line.y2}
+            className={cn(
+              "qti-ext-match-line",
+              line.isCorrect && "qti-ext-match-line-correct",
+              line.isIncorrect && "qti-ext-match-line-incorrect"
+            )}
+          />
+          {onRemovePair ? (
+            <line
+              x1={line.x1}
+              y1={line.y1}
+              x2={line.x2}
+              y2={line.y2}
+              className="qti-ext-match-line-hit"
+              onClick={() => onRemovePair(line.leftId, line.rightId)}
+            />
+          ) : null}
+        </g>
       ))}
     </svg>
   );

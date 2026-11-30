@@ -2279,10 +2279,12 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   @apply rqti:relative rqti:flex rqti:h-auto rqti:min-h-[60px] rqti:min-w-0 rqti:items-center rqti:justify-center rqti:bg-clip-padding rqti:bg-origin-border rqti:whitespace-normal rqti:duration-100 rqti:ease-out;
 }
 
-/* Match Option Hover State */
+/* Match Option Hover State — 포커스·선택·부분연결·정오답은 제외 */
 .qti-ext-match-option:not(
+    :focus-visible,
     .qti-ext-match-option-selected,
     .qti-ext-match-option-matched,
+    .qti-ext-match-option-partial,
     .qti-ext-match-option-correct,
     .qti-ext-match-option-incorrect
   ):hover {
@@ -2291,6 +2293,19 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   background-color: var(
     --qti-option-bg-hover,
     color-mix(in oklch, var(--primary) 5%, transparent)
+  );
+}
+
+/* 키보드 포커스. hover보다 뒤에 두고, 정오답 색은 유지한다. */
+.qti-ext-match-option:focus-visible:not(
+    .qti-ext-match-option-correct,
+    .qti-ext-match-option-incorrect
+  ) {
+  border-color: var(--qti-option-border-selected, var(--primary));
+
+  background-color: var(
+    --qti-option-bg-selected,
+    color-mix(in oklch, var(--primary) 10%, transparent)
   );
 }
 
@@ -2469,6 +2484,19 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   stroke: var(--qti-option-border-selected, var(--primary, #737373));
   stroke-width: var(--qti-option-border-width, 2px);
   stroke-linecap: round;
+
+  pointer-events: none;
+}
+
+/* 보이는 선 위의 클릭 영역. SVG는 pointer-events:none 이므로 이 선만 이벤트를 받는다. */
+.qti-ext-match-line-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16px;
+  stroke-linecap: round;
+
+  cursor: pointer;
+  pointer-events: stroke;
 }
 
 .qti-ext-match-line-correct {

@@ -263,6 +263,43 @@ export const MatchInteraction: React.FC<MatchInteractionProps> = ({ element, opt
       pairs.map((p) => `${p.leftId} ${p.rightId}`) as unknown as ResponseValue
     );
 
+  const clearSelections = () =>
+    setSelectedByPairIndex(
+      Array.from({ length: Math.max(matchSetCount - 1, 0) }, () => ({
+        left: null,
+        right: null,
+      }))
+    );
+
+  const remove2WayPair = (leftId: string, rightId: string) => {
+    const newPairs = matchedPairs.filter(
+      (pair) => !(pair.leftId === leftId && pair.rightId === rightId)
+    );
+    if (newPairs.length === matchedPairs.length) {
+      clearSelections();
+      return;
+    }
+    setMatchedPairs(newPairs);
+    setIsSubmit(false);
+    notify2Way(newPairs);
+    clearSelections();
+  };
+
+  const removeNWayPair = (leftId: string, rightId: string, pairIndex: number) => {
+    const newPairs = adjacentPairs.filter(
+      (pair) =>
+        !(pair.pairIndex === pairIndex && pair.leftId === leftId && pair.rightId === rightId)
+    );
+    if (newPairs.length === adjacentPairs.length) {
+      clearSelections();
+      return;
+    }
+    setAdjacentPairs(newPairs);
+    setIsSubmit(false);
+    notifyNWay(newPairs);
+    clearSelections();
+  };
+
   // === 2-way 로직 ===
   const handleMismatch2Way = (optionId: string) => {
     const pairToRemove = matchedPairs.find(
@@ -298,7 +335,7 @@ export const MatchInteraction: React.FC<MatchInteractionProps> = ({ element, opt
     // 이미 동일한 페어가 존재하는지 확인
     const isDuplicatePair = matchedPairs.some((p) => p.leftId === leftId && p.rightId === rightId);
     if (isDuplicatePair) {
-      resetSelection();
+      remove2WayPair(leftId, rightId);
       return;
     }
 
@@ -582,6 +619,7 @@ export const MatchInteraction: React.FC<MatchInteractionProps> = ({ element, opt
   };
 
   const gridMountKey = contentKey;
+  const canRemoveLine = !effectiveIsSubmit && !isPreview;
 
   return (
     <div
@@ -591,7 +629,12 @@ export const MatchInteraction: React.FC<MatchInteractionProps> = ({ element, opt
     >
       <div className={colSpanClass}>
         {isMultiWay ? (
-          <MultiConnectionLine pairs={adjacentPairs} allChoices={allChoices} isSubmit={isSubmit} />
+          <MultiConnectionLine
+            pairs={adjacentPairs}
+            allChoices={allChoices}
+            isSubmit={isSubmit}
+            onRemovePair={canRemoveLine ? removeNWayPair : undefined}
+          />
         ) : (
           <ConnectionLine
             pairs={matchedPairs}
@@ -600,6 +643,7 @@ export const MatchInteraction: React.FC<MatchInteractionProps> = ({ element, opt
             correctPairs={correctPairs}
             submitMatchedPairs={submitMatchedPairs}
             isSubmit={isSubmit}
+            onRemovePair={canRemoveLine ? remove2WayPair : undefined}
           />
         )}
       </div>
