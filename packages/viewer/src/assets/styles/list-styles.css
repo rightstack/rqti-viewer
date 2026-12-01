@@ -1,0 +1,301 @@
+/* Finite symbol sequences fall back to decimal when exhausted. */
+
+@counter-style qti-list-circled {
+  fallback: decimal;
+  prefix: "";
+  suffix: " ";
+  symbols: "①" "②" "③" "④" "⑤" "⑥" "⑦" "⑧" "⑨" "⑩" "⑪" "⑫" "⑬" "⑭" "⑮" "⑯" "⑰" "⑱" "⑲" "⑳";
+  system: fixed;
+}
+
+@counter-style qti-list-decimal-bracket {
+  prefix: "(";
+  suffix: ") ";
+  system: extends decimal;
+}
+
+@counter-style qti-list-decimal-paren {
+  prefix: "";
+  suffix: ") ";
+  system: extends decimal;
+}
+
+@counter-style qti-list-lower-roman-bracket-fallback {
+  prefix: "(";
+  suffix: ") ";
+  system: extends lower-roman;
+}
+
+@counter-style qti-list-lower-roman-bracket {
+  fallback: qti-list-lower-roman-bracket-fallback;
+  prefix: "(";
+  suffix: ") ";
+  symbols: "ⅰ" "ⅱ" "ⅲ" "ⅳ" "ⅴ" "ⅵ" "ⅶ" "ⅷ" "ⅸ" "ⅹ" "ⅺ" "ⅻ";
+  system: fixed;
+}
+
+@counter-style qti-list-lower-roman-paren-fallback {
+  prefix: "";
+  suffix: ") ";
+  system: extends lower-roman;
+}
+
+@counter-style qti-list-lower-roman-paren {
+  fallback: qti-list-lower-roman-paren-fallback;
+  prefix: "";
+  suffix: ") ";
+  symbols: "ⅰ" "ⅱ" "ⅲ" "ⅳ" "ⅴ" "ⅵ" "ⅶ" "ⅷ" "ⅸ" "ⅹ" "ⅺ" "ⅻ";
+  system: fixed;
+}
+
+@counter-style qti-list-upper-roman-bracket-fallback {
+  prefix: "(";
+  suffix: ") ";
+  system: extends upper-roman;
+}
+
+@counter-style qti-list-upper-roman-bracket {
+  fallback: qti-list-upper-roman-bracket-fallback;
+  prefix: "(";
+  suffix: ") ";
+  symbols: "Ⅰ" "Ⅱ" "Ⅲ" "Ⅳ" "Ⅴ" "Ⅵ" "Ⅶ" "Ⅷ" "Ⅸ" "Ⅹ" "Ⅺ" "Ⅻ";
+  system: fixed;
+}
+
+@counter-style qti-list-upper-roman-paren-fallback {
+  prefix: "";
+  suffix: ") ";
+  system: extends upper-roman;
+}
+
+@counter-style qti-list-upper-roman-paren {
+  fallback: qti-list-upper-roman-paren-fallback;
+  prefix: "";
+  suffix: ") ";
+  symbols: "Ⅰ" "Ⅱ" "Ⅲ" "Ⅳ" "Ⅴ" "Ⅵ" "Ⅶ" "Ⅷ" "Ⅸ" "Ⅹ" "Ⅺ" "Ⅻ";
+  system: fixed;
+}
+
+@counter-style qti-list-lower-alpha-circled {
+  fallback: decimal;
+  prefix: "";
+  suffix: " ";
+  symbols: "ⓐ" "ⓑ" "ⓒ" "ⓓ" "ⓔ" "ⓕ" "ⓖ" "ⓗ" "ⓘ" "ⓙ" "ⓚ" "ⓛ" "ⓜ" "ⓝ" "ⓞ" "ⓟ" "ⓠ" "ⓡ" "ⓢ" "ⓣ" "ⓤ" "ⓥ"
+    "ⓦ" "ⓧ" "ⓨ" "ⓩ";
+  system: fixed;
+}
+
+@counter-style qti-list-lower-alpha-bracket {
+  prefix: "(";
+  suffix: ") ";
+  system: extends lower-alpha;
+}
+
+@counter-style qti-list-lower-alpha-paren {
+  prefix: "";
+  suffix: ") ";
+  system: extends lower-alpha;
+}
+
+@counter-style qti-list-upper-alpha-circled {
+  fallback: decimal;
+  prefix: "";
+  suffix: " ";
+  symbols: "Ⓐ" "Ⓑ" "Ⓒ" "Ⓓ" "Ⓔ" "Ⓕ" "Ⓖ" "Ⓗ" "Ⓘ" "Ⓙ" "Ⓚ" "Ⓛ" "Ⓜ" "Ⓝ" "Ⓞ" "Ⓟ" "Ⓠ" "Ⓡ" "Ⓢ" "Ⓣ" "Ⓤ" "Ⓥ"
+    "Ⓦ" "Ⓧ" "Ⓨ" "Ⓩ";
+  system: fixed;
+}
+
+@counter-style qti-list-upper-alpha-bracket {
+  prefix: "(";
+  suffix: ") ";
+  system: extends upper-alpha;
+}
+
+@counter-style qti-list-upper-alpha-paren {
+  prefix: "";
+  suffix: ") ";
+  system: extends upper-alpha;
+}
+
+@counter-style qti-list-hangul-consonant {
+  fallback: decimal;
+  prefix: "";
+  suffix: ". ";
+  symbols: "ㄱ" "ㄴ" "ㄷ" "ㄹ" "ㅁ" "ㅂ" "ㅅ" "ㅇ" "ㅈ" "ㅊ" "ㅋ" "ㅌ" "ㅍ" "ㅎ";
+  system: fixed;
+}
+
+@counter-style qti-list-hangul-consonant-circled {
+  fallback: decimal;
+  prefix: "";
+  suffix: " ";
+  symbols: "㉠" "㉡" "㉢" "㉣" "㉤" "㉥" "㉦" "㉧" "㉨" "㉩" "㉪" "㉫" "㉬" "㉭";
+  system: fixed;
+}
+
+@counter-style qti-list-hangul-consonant-bracket {
+  fallback: decimal;
+  prefix: "(";
+  suffix: ") ";
+  symbols: "ㄱ" "ㄴ" "ㄷ" "ㄹ" "ㅁ" "ㅂ" "ㅅ" "ㅇ" "ㅈ" "ㅊ" "ㅋ" "ㅌ" "ㅍ" "ㅎ";
+  system: fixed;
+}
+
+@counter-style qti-list-hangul-consonant-paren {
+  fallback: decimal;
+  prefix: "";
+  suffix: ") ";
+  symbols: "ㄱ" "ㄴ" "ㄷ" "ㄹ" "ㅁ" "ㅂ" "ㅅ" "ㅇ" "ㅈ" "ㅊ" "ㅋ" "ㅌ" "ㅍ" "ㅎ";
+  system: fixed;
+}
+
+@counter-style qti-list-hangul-syllable {
+  fallback: decimal;
+  prefix: "";
+  suffix: ". ";
+  symbols: "가" "나" "다" "라" "마" "바" "사" "아" "자" "차" "카" "타" "파" "하";
+  system: fixed;
+}
+
+@counter-style qti-list-hangul-syllable-circled {
+  fallback: decimal;
+  prefix: "";
+  suffix: " ";
+  symbols: "㉮" "㉯" "㉰" "㉱" "㉲" "㉳" "㉴" "㉵" "㉶" "㉷" "㉸" "㉹" "㉺" "㉻";
+  system: fixed;
+}
+
+@counter-style qti-list-hangul-syllable-bracket {
+  fallback: decimal;
+  prefix: "(";
+  suffix: ") ";
+  symbols: "가" "나" "다" "라" "마" "바" "사" "아" "자" "차" "카" "타" "파" "하";
+  system: fixed;
+}
+
+@counter-style qti-list-hangul-syllable-paren {
+  fallback: decimal;
+  prefix: "";
+  suffix: ") ";
+  symbols: "가" "나" "다" "라" "마" "바" "사" "아" "자" "차" "카" "타" "파" "하";
+  system: fixed;
+}
+
+@counter-style qti-list-hyphen {
+  suffix: " ";
+  symbols: "-";
+  system: cyclic;
+}
+
+/* List classes used by QTI content. */
+
+:is(ol, ul).qti-list-style-type-lower-roman {
+  list-style-type: qti-list-lower-roman;
+}
+
+:is(ol, ul).qti-list-style-type-upper-roman {
+  list-style-type: qti-list-upper-roman;
+}
+
+:is(ol, ul).qti-list-style-type-circled {
+  list-style-type: qti-list-circled;
+}
+
+:is(ol, ul).qti-list-style-type-decimal-bracket {
+  list-style-type: qti-list-decimal-bracket;
+}
+
+:is(ol, ul).qti-list-style-type-decimal-paren {
+  list-style-type: qti-list-decimal-paren;
+}
+
+:is(ol, ul).qti-list-style-type-lower-roman-bracket {
+  list-style-type: qti-list-lower-roman-bracket;
+}
+
+:is(ol, ul).qti-list-style-type-lower-roman-paren {
+  list-style-type: qti-list-lower-roman-paren;
+}
+
+:is(ol, ul).qti-list-style-type-upper-roman-bracket {
+  list-style-type: qti-list-upper-roman-bracket;
+}
+
+:is(ol, ul).qti-list-style-type-upper-roman-paren {
+  list-style-type: qti-list-upper-roman-paren;
+}
+
+:is(ol, ul).qti-list-style-type-lower-alpha-circled {
+  list-style-type: qti-list-lower-alpha-circled;
+}
+
+:is(ol, ul).qti-list-style-type-lower-alpha-bracket {
+  list-style-type: qti-list-lower-alpha-bracket;
+}
+
+:is(ol, ul).qti-list-style-type-lower-alpha-paren {
+  list-style-type: qti-list-lower-alpha-paren;
+}
+
+:is(ol, ul).qti-list-style-type-upper-alpha-circled {
+  list-style-type: qti-list-upper-alpha-circled;
+}
+
+:is(ol, ul).qti-list-style-type-upper-alpha-bracket {
+  list-style-type: qti-list-upper-alpha-bracket;
+}
+
+:is(ol, ul).qti-list-style-type-upper-alpha-paren {
+  list-style-type: qti-list-upper-alpha-paren;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-consonant {
+  list-style-type: qti-list-hangul-consonant;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-consonant-circled {
+  list-style-type: qti-list-hangul-consonant-circled;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-consonant-bracket {
+  list-style-type: qti-list-hangul-consonant-bracket;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-consonant-paren {
+  list-style-type: qti-list-hangul-consonant-paren;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-syllable {
+  list-style-type: qti-list-hangul-syllable;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-syllable-circled {
+  list-style-type: qti-list-hangul-syllable-circled;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-syllable-bracket {
+  list-style-type: qti-list-hangul-syllable-bracket;
+}
+
+:is(ol, ul).qti-list-style-type-hangul-syllable-paren {
+  list-style-type: qti-list-hangul-syllable-paren;
+}
+
+:is(ol, ul).qti-list-style-type-hyphen {
+  list-style-type: qti-list-hyphen;
+}
+
+@counter-style qti-list-lower-roman {
+  fallback: lower-roman;
+  suffix: ". ";
+  symbols: "ⅰ" "ⅱ" "ⅲ" "ⅳ" "ⅴ" "ⅵ" "ⅶ" "ⅷ" "ⅸ" "ⅹ" "ⅺ" "ⅻ";
+  system: fixed;
+}
+
+@counter-style qti-list-upper-roman {
+  fallback: upper-roman;
+  suffix: ". ";
+  symbols: "Ⅰ" "Ⅱ" "Ⅲ" "Ⅳ" "Ⅴ" "Ⅵ" "Ⅶ" "Ⅷ" "Ⅸ" "Ⅹ" "Ⅺ" "Ⅻ";
+  system: fixed;
+}

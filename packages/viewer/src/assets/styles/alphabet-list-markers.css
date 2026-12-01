@@ -1,0 +1,40 @@
+/* Match a single full-width Roman symbol without reserving space for aa/ab. */
+.qti-list--alphabet > li {
+  position: relative;
+}
+
+.qti-list--alphabet > li::marker {
+  content: "";
+}
+
+.qti-alphabet-marker {
+  position: absolute;
+
+  display: grid;
+
+  grid-template-columns: 0.3em 1em 0.3em;
+
+  width: 1.6em;
+
+  text-indent: 0;
+  white-space: nowrap;
+
+  user-select: none;
+  inset-inline-start: -1.85em;
+}
+
+.qti-alphabet-marker__prefix {
+  text-align: right;
+}
+
+.qti-alphabet-marker__letter {
+  text-align: center;
+}
+
+.qti-alphabet-marker__letter::before {
+  content: counter(list-item, var(--qti-alphabet-counter));
+}
+
+.qti-alphabet-marker__suffix {
+  text-align: left;
+}

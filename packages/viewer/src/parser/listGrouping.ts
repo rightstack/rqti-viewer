@@ -1,22 +1,12 @@
 import React from "react";
-import { INDENT_UNIT_EM, LIST_INDENT_UNIT_EM, parseTextIndent } from "../themes/utils";
+import { getListMarkerLayout } from "../constants/listMarkerPolicy";
+import { getListCounterStyle, isOrderedListStyle } from "../constants/listStyles";
+import { AlphabetListMarker } from "../shared/AlphabetListMarker";
+import { INDENT_UNIT_EM, parseTextIndent } from "../themes/utils";
 
 const LIST_STYLE_TYPE_RE = /qti-list-style-type-([a-z-]+)/;
 const TEXT_INDENT_RE = /qti-text-indent-(\d+)/;
 const TEXT_INDENT_BLOCK_RE = /qti-text-indent-(?!first-)(\d+)/g;
-
-const ORDERED_TYPES = new Set([
-  "decimal",
-  "lower-alpha",
-  "upper-alpha",
-  "lower-roman",
-  "upper-roman",
-  "hangul-consonant",
-  "hangul-consonant-paren",
-  "hangul-consonant-bracket",
-  "hangul-syllable",
-  "circled",
-]);
 
 export function extractListStyleType(className: string): string | null {
   if (!className) return null;
@@ -31,14 +21,14 @@ export function extractIndentLevel(className: string): number {
 }
 
 export function isOrderedListType(type: string): boolean {
-  return ORDERED_TYPES.has(type);
+  return isOrderedListStyle(type);
 }
 
 /* ── internal types ── */
 
 interface LiNode {
   element: React.ReactElement;
-  subList: React.ReactElement | null;
+  subLists: React.ReactElement[];
 }
 
 interface StackFrame {
@@ -48,6 +38,17 @@ interface StackFrame {
 }
 
 /* ── helpers ── */
+
+function getFrameLayout(frame: StackFrame) {
+  let ordinal = 0;
+  let last = 1;
+  for (const { element } of frame.items) {
+    const start = Number((element.props as Record<string, unknown>)["data-list-start"]);
+    ordinal = Number.isInteger(start) && start > 0 ? start : ordinal + 1;
+    last = Math.max(last, ordinal);
+  }
+  return getListMarkerLayout(frame.listStyleType, last);
+}
 
 function buildList(
   frame: StackFrame,
@@ -84,6 +85,7 @@ function buildList(
     return React.createElement("div", { style }, itemProps.children);
   };
 
+  const { alphabet } = getFrameLayout(frame);
   const listItems = frame.items.map((li) => {
     const elKey = li.element.key ?? "";
     const itemProps = li.element.props as {
@@ -93,19 +95,38 @@ function buildList(
     };
     const content = buildListItemContent(itemProps);
 
-    if (li.subList) {
-      return React.createElement("li", { key: `li-${elKey}` }, content, li.subList);
-    }
-    return React.createElement("li", { key: `li-${elKey}` }, content);
+    const rawStart = itemProps["data-list-start"];
+    const listStart = rawStart === null || rawStart === undefined ? undefined : Number(rawStart);
+    const value =
+      tag === "ol" && listStart !== undefined && Number.isInteger(listStart) && listStart > 0
+        ? listStart
+        : undefined;
+
+    const marker = alphabet
+      ? React.createElement(AlphabetListMarker, {
+          listStyleType: frame.listStyleType,
+          counterStyle: getListCounterStyle(frame.listStyleType),
+        })
+      : null;
+    return React.createElement(
+      "li",
+      { key: `li-${elKey}`, value },
+      marker,
+      content,
+      ...li.subLists
+    );
   });
 
-  const style: React.CSSProperties | undefined = marginLeft ? { marginLeft } : undefined;
+  const style: React.CSSProperties = {
+    listStyleType: getListCounterStyle(frame.listStyleType),
+    ...(marginLeft ? { marginLeft } : {}),
+  };
 
   return React.createElement(
     tag,
     {
       key: `${tag}-${keyBase}-${listSeq}`,
-      className: `qti-list-style-type-${frame.listStyleType}`,
+      className: `qti-list-style-type-${frame.listStyleType}${alphabet ? " qti-list--alphabet" : ""}`,
       style,
     },
     ...listItems
@@ -130,55 +151,48 @@ function nestGroup(items: React.ReactElement[], keyBase: number): React.ReactEle
   const stack: StackFrame[] = [];
   let listKeySeq = 0;
 
+  const closeFrame = () => {
+    const frame = stack.pop()!;
+    const parent = stack[stack.length - 1];
+    const indentDiff = frame.indent - (parent?.indent ?? 0);
+    const indentUnit = getFrameLayout(frame).indentEm;
+    const marginLeft = indentDiff > 0 ? `${indentDiff * indentUnit}em` : undefined;
+    const list = buildList(frame, keyBase, ++listKeySeq, marginLeft);
+
+    if (parent) {
+      parent.items[parent.items.length - 1].subLists.push(list);
+    } else {
+      result.push(list);
+    }
+  };
+
   for (const item of items) {
     const props = item.props as Record<string, unknown>;
     const className = (props.className as string) || "";
     const indent = extractIndentLevel(className);
     const listStyleType = extractListStyleType(className)!;
 
-    while (stack.length > 0 && stack[stack.length - 1].indent > indent) {
-      const frame = stack.pop()!;
-      const parentIndent = stack.length > 0 ? stack[stack.length - 1].indent : indent;
-      const diff = frame.indent - parentIndent;
-      const ml = diff > 0 ? `${diff * LIST_INDENT_UNIT_EM}em` : undefined;
-      listKeySeq += 1;
-      const listEl = buildList(frame, keyBase, listKeySeq, ml);
-      if (stack.length > 0) {
-        const parentItems = stack[stack.length - 1].items;
-        parentItems[parentItems.length - 1].subList = listEl;
-      } else {
-        result.push(listEl);
+    // At the same depth, a different marker begins a separate sibling list.
+    while (stack.length > 0) {
+      const current = stack[stack.length - 1];
+      if (
+        current.indent < indent ||
+        (current.indent === indent && current.listStyleType === listStyleType)
+      ) {
+        break;
       }
+      closeFrame();
     }
 
+    const listItem: LiNode = { element: item, subLists: [] };
     if (stack.length === 0 || stack[stack.length - 1].indent < indent) {
-      stack.push({
-        indent,
-        items: [{ element: item, subList: null }],
-        listStyleType,
-      });
+      stack.push({ indent, items: [listItem], listStyleType });
     } else {
-      stack[stack.length - 1].items.push({ element: item, subList: null });
+      stack[stack.length - 1].items.push(listItem);
     }
   }
 
-  while (stack.length > 0) {
-    const frame = stack.pop()!;
-    if (stack.length > 0) {
-      const parentIndent = stack[stack.length - 1].indent;
-      const diff = frame.indent - parentIndent;
-      const ml = diff > 0 ? `${diff * LIST_INDENT_UNIT_EM}em` : undefined;
-      listKeySeq += 1;
-      const listEl = buildList(frame, keyBase, listKeySeq, ml);
-      const parentItems = stack[stack.length - 1].items;
-      parentItems[parentItems.length - 1].subList = listEl;
-    } else {
-      const ml = frame.indent > 0 ? `${frame.indent * LIST_INDENT_UNIT_EM}em` : undefined;
-      listKeySeq += 1;
-      const listEl = buildList(frame, keyBase, listKeySeq, ml);
-      result.push(listEl);
-    }
-  }
+  while (stack.length > 0) closeFrame();
 
   return result;
 }
