@@ -27,7 +27,9 @@ export function OrderCorrectAnswerPreview({ items, token }: OrderCorrectAnswerPr
     <span className="qti-ext-order-correct-answer">
       {items.map((item, index) => (
         <Fragment key={item.key}>
-          {item.kind === "text" ? item.text : <OrderAnswerBody html={item.html} token={token} />}
+          <span className="qti-ext-order-correct-answer-item">
+            {item.kind === "text" ? item.text : <OrderAnswerBody html={item.html} token={token} />}
+          </span>
           {index < items.length - 1 && <span aria-hidden="true"> - </span>}
         </Fragment>
       ))}

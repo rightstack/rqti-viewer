@@ -3126,7 +3126,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 }
 
 .qti-ext-order-correct-answer .qti-ext-figure {
-  display: inline-block;
+  display: inline-table;
 
   width: max-content;
   max-width: 100%;
@@ -3143,6 +3143,15 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   margin: 0;
 
   object-fit: contain;
+}
+
+.qti-ext-order-correct-answer-item:has(.qti-ext-figure) {
+  display: inline-flex;
+
+  flex-direction: column;
+  align-items: flex-start;
+
+  max-width: 100%;
 }
 
 .qti-ext-feedback-section-content {
