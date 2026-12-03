@@ -5,6 +5,7 @@ import type { QTIParserOptions } from "../types";
 import { parseTextIndent } from "../themes/utils";
 import { resolveMediaUrl } from "../utils/urlUtils";
 import { buildImageStyle, buildInlineImageStyle, getQtiInlineImageHeight } from "./imageUtils";
+import { parseHTMLElement } from "./parseHtmlElement";
 import { parseTextWithLaTeX, renderLaTeX } from "./parseLatexToReact";
 
 function parseCssString(css: string): React.CSSProperties {
@@ -67,6 +68,9 @@ export function renderQtiNode(node: ChildNode, options?: QTIParserOptions): Reac
 
     const className = el.getAttribute("class") ?? "";
     const stableKey = getNodeKey(el);
+    if (tagName === "table" && className.split(/\s+/).includes("qti-ext-table")) {
+      return parseHTMLElement(el, options ?? {}, 0);
+    }
     const isMathField = className.includes("qti-ext-mathfield");
 
     // qti-ext-mathfield는 저장된 LaTeX를 식별하는 XML 마커로만 사용한다.

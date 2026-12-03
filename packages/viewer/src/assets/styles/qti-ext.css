@@ -937,7 +937,7 @@ span.qti-ext-question-number {
 
   display: inline-block;
 
-  min-width: 4em;
+  min-width: 3.125rem;
   min-height: var(--qti-blank-min-height, 0);
   margin: 0 5px;
   padding: var(--qti-blank-padding, 0 5px);
@@ -5256,6 +5256,8 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 
   width: fit-content;
   margin: 0.25em 0;
+  margin-right: var(--qti-table-vcq-margin-right, 0);
+  margin-left: var(--qti-table-vcq-margin-left, 0);
 
   color: var(--vcq-ink);
   font-family: "KaTeX_Main", "KaTeX_Math", "Times New Roman", serif;

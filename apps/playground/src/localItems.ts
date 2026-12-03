@@ -146,6 +146,48 @@ const VCQ_CORRECT_ANSWER = {
   RESPONSE_3: ["4"],
 };
 
+/** 열 너비, 병합, 투명 입력칸, 셀 안 세로셈을 한 표에서 확인한다. */
+const TABLE_VCQ_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="quiz_vcq_table" title="표 안 세로셈" xml:lang="ko-KR">
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="string"><qti-correct-response><qti-value>1</qti-value></qti-correct-response></qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="string"><qti-correct-response><qti-value>7</qti-value></qti-correct-response></qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_3" cardinality="single" base-type="string"><qti-correct-response><qti-value>4</qti-value></qti-correct-response></qti-response-declaration>
+  <qti-response-declaration identifier="TABLE_BLANK" cardinality="single" base-type="string"><qti-correct-response><qti-value>74</qti-value></qti-correct-response></qti-response-declaration>
+  <qti-item-body>
+    <p>표 안에서 계산하시오.</p>
+    <table class="qti-ext-table" style="width:520px" data-schema-version="1" data-align="left" data-default-cell-align="center" data-default-cell-vertical-align="middle" data-default-cell-shading="white" data-default-border-style="solid" data-default-border-color="default">
+      <colgroup><col style="width:200px"/><col style="width:160px"/><col style="width:160px"/></colgroup>
+      <tbody>
+        <tr>
+          <td data-column-index="0" rowspan="1" colspan="3">37 × 2</td>
+        </tr>
+        <tr>
+          <td data-column-index="0" rowspan="2" colspan="1">
+            <div class="qti-ext-vcq-grid qti-ext-vcq-grid--response qti-ext-vcq-grid--template-arithmetic qti-ext-vcq-grid--align-center">
+              <div class="qti-ext-vcq-row qti-ext-vcq-row--carry">${vcqPciCell("RESPONSE_1")}<div class="qti-ext-vcq-cell"></div></div>
+              <div class="qti-ext-vcq-row">${vcqMathCell("3")}${vcqMathCell("7")}</div>
+              <div class="qti-ext-vcq-row">${vcqMathCell("\\times")}${vcqMathCell("2")}</div>
+              <div class="qti-ext-vcq-row">${vcqPciCell("RESPONSE_2", 'data-vcq-border-top="1"')}${vcqPciCell("RESPONSE_3", 'data-vcq-border-top="1"')}</div>
+            </div>
+          </td>
+          <td data-column-index="1" rowspan="1" colspan="1"><span class="qti-ext-table-blank" data-qti-show-border="false"><qti-text-entry-interaction response-identifier="TABLE_BLANK" expected-length="3"/></span></td>
+          <td data-column-index="2" rowspan="1" colspan="1">오른쪽</td>
+        </tr>
+        <tr>
+          <td data-column-index="1" rowspan="1" colspan="2">아래 두 칸 병합</td>
+        </tr>
+      </tbody>
+    </table>
+  </qti-item-body>
+</qti-assessment-item>`;
+
+const TABLE_VCQ_ANSWER = {
+  RESPONSE_1: ["1"],
+  RESPONSE_2: ["7"],
+  RESPONSE_3: ["4"],
+  TABLE_BLANK: ["74"],
+};
+
 const VCQ_FEEDBACK = {
   ...CORRECT_FEEDBACK,
   content: "<p>7 × 2 = 14이므로 받아올림 1을 적고, 3 × 2 + 1 = 7입니다. 정답은 74입니다.</p>",
@@ -639,6 +681,16 @@ export const LOCAL_ITEMS: Record<string, QuestionItem> = {
     settings: null,
     feedbacks: [VCQ_FEEDBACK, HINT_FEEDBACK],
   },
+  TABLE_VCQ: {
+    id: -35,
+    qtiIdentifier: "TABLE_VCQ",
+    title: "표 안 세로셈",
+    type: ITEM_TYPE.VCQ,
+    qtiXml: TABLE_VCQ_XML,
+    correctAnswer: TABLE_VCQ_ANSWER,
+    settings: null,
+    feedbacks: [],
+  },
   VCQ_DIV_MERGED: {
     id: -6,
     qtiIdentifier: "VCQ_DIV_MERGED",
@@ -1029,6 +1081,11 @@ export const LOCAL_SAMPLE_ITEMS: SampleItem[] = [
     type: ITEM_TYPE.VCQ,
     label: "세로셈형 (VCQ)",
     qtiIdentifier: "VCQ_ARITHMETIC",
+  },
+  {
+    type: ITEM_TYPE.VCQ,
+    label: "표 안 세로셈 (VCQ)",
+    qtiIdentifier: "TABLE_VCQ",
   },
   {
     type: ITEM_TYPE.VCQ,

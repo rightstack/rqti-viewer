@@ -1,0 +1,143 @@
+.qti-ext-table-scroll {
+  --qti-table-accent: var(--qti-option-border-selected, #2563eb);
+  overflow-x: auto;
+
+  max-width: 100%;
+  margin-block: 0.5em;
+}
+
+.qti-ext-table-layout {
+  position: relative;
+}
+
+.qti-ext-table-layout > .qti-ext-table {
+  max-width: none;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-spacing: 0;
+
+  border: 0;
+
+  color: inherit;
+  font: inherit;
+}
+
+.qti-ext-table > tbody > tr > td {
+  /* 블록 정렬이 저장되지 않은 세로셈은 셀의 가로 정렬을 따른다. */
+  --qti-table-vcq-margin-left: 0;
+  --qti-table-vcq-margin-right: auto;
+
+  overflow: visible;
+
+  padding: 2px;
+
+  border: 0;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.qti-ext-table-cell-content {
+  display: flow-root;
+
+  min-width: 0;
+}
+
+.qti-ext-table-cell-content > p {
+  min-height: 1lh;
+  margin: 0;
+}
+
+.qti-ext-table > tbody > tr > td[data-align="center"] {
+  --qti-table-vcq-margin-left: auto;
+}
+
+.qti-ext-table > tbody > tr > td[data-align="right"] {
+  --qti-table-vcq-margin-left: auto;
+  --qti-table-vcq-margin-right: 0;
+}
+
+.qti-ext-table-lines {
+  position: absolute;
+  inset: 0;
+
+  overflow: visible;
+
+  pointer-events: none;
+}
+
+.qti-ext-table td[data-shading="level1"] {
+  background: #e5e7eb;
+}
+
+.qti-ext-table td[data-shading="level2"] {
+  background: #d1d5db;
+}
+
+.qti-ext-table td[data-shading="level3"] {
+  background: #b8bec8;
+}
+
+.qti-ext-table td[data-shading="theme1"] {
+  background: color-mix(in srgb, var(--qti-option-border-selected, #2563eb) 20%, transparent);
+}
+
+.qti-ext-table td[data-shading="theme2"] {
+  background: color-mix(in srgb, var(--qti-option-border-selected, #2563eb) 40%, transparent);
+}
+
+.qti-ext-table td[data-shading="theme3"] {
+  background: color-mix(in srgb, var(--qti-option-border-selected, #2563eb) 80%, transparent);
+}
+
+.qti-ext-table td[data-shading="accent"] {
+  background: var(--qti-table-shading-accent, #dbeafe);
+}
+
+.qti-ext-table td[data-shading="none"] {
+  background: transparent;
+}
+
+.qti-ext-table td[data-shading="white"] {
+  background: #ffffff;
+}
+
+/* 일반 입력칸의 좌우 여백까지 셀 안에 들어가도록 너비를 제한한다. */
+.qti-ext-table-cell-content
+  .qti-ext-text-entry.qti-text-entry--inline:where(
+    :not(.qti-ext-fraction *, .qti-ext-text-entry-math, .qti-ext-text-entry--measured)
+  ) {
+  --qti-table-text-entry-max-width: calc(100% - 0.5rem);
+
+  min-width: min(var(--qti-text-entry-min-box), var(--qti-table-text-entry-max-width));
+  max-width: var(--qti-table-text-entry-max-width);
+
+  & textarea.qti-ext-text-entry-input:where(:placeholder-shown) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* 일반 입력칸의 래퍼와 입력 요소에 적용하며 포커스·정오답 스타일보다 우선한다. */
+.qti-ext-table-blank[data-qti-show-border="false"]
+  :is(.qti-text-entry__control, .qti-ext-text-entry-input):where(:not(.qti-ext-fraction *)) {
+  border-color: transparent !important;
+
+  background-color: transparent !important;
+  box-shadow: none !important;
+
+  /* 이미지 내 빈칸처럼 글자색으로 채점 결과를 표시한다. */
+  &.qti-ext-text-entry-input-correct {
+    color: var(--qti-option-border-correct);
+  }
+
+  &.qti-ext-text-entry-input-incorrect {
+    color: var(--qti-option-border-incorrect);
+  }
+}
+
+@media print {
+  .qti-ext-table-scroll {
+    overflow: visible;
+  }
+}

@@ -9,7 +9,9 @@ import { Circle, Triangle } from "lucide-react";
 import { groupListItems } from "../../parser/listGrouping";
 import {
   isFormattingWhitespace,
+  isQtiTable,
   parseHTMLElement,
+  parseQtiTable,
 } from "../../parser/parseHtmlElement";
 import { parseTextWithLaTeX } from "../../parser/parseLatexToReact";
 import { FloatToolbar, type FloatToolbarTool } from "../../shared/FloatToolbar";
@@ -214,6 +216,15 @@ function renderHottextNodes(
         <span key={key} className={className}>
           {renderHottextNodes(element.childNodes, "span", context, key)}
         </span>,
+      );
+      return;
+    }
+
+    if (isQtiTable(element)) {
+      rendered.push(
+        parseQtiTable(element, context.options, key, (cell, cellKey) =>
+          renderHottextNodes(cell.childNodes, "div", context, cellKey)
+        )
       );
       return;
     }

@@ -7,6 +7,8 @@
  */
 import React from "react";
 import { AudioPlayer } from "../components/AudioPlayer";
+import { QtiTable } from "../components/table/QtiTable";
+import { parseTable } from "../components/table/parseTable";
 import { VcqColumnGroup } from "../components/VcqColumnGroup";
 import { VcqDivisionBarTrack } from "../components/VcqDivisionBarTrack";
 import { VcqSyntheticBracket } from "../components/VcqSyntheticBracket";
@@ -89,6 +91,49 @@ interface MediaAttributes {
 export const isFormattingWhitespace = (text: string | null): boolean =>
   text != null && text.trim() === "" && text.includes("\n");
 
+export function isQtiTable(element: Element): boolean {
+  return (
+    element.tagName.toLowerCase() === "table" &&
+    (element.getAttribute("class") || element.getAttribute("className") || "")
+      .split(/\s+/)
+      .includes("qti-ext-table")
+  );
+}
+
+export function parseQtiTable(
+  element: Element,
+  options: QTIParserOptions,
+  key: string,
+  renderCell?: (cell: Element, key: string) => React.ReactNode
+): React.ReactElement {
+  try {
+    const { table, cellElements } = parseTable(element);
+    const contents = cellElements.map((cells, row) =>
+      cells.map((cell, column) => {
+        if (renderCell) {
+          const cellKey = `${key}-${row}-${column}`;
+          return (
+            <div key={cellKey} className="qti-ext-table-cell-content">
+              {renderCell(cell, cellKey)}
+            </div>
+          );
+        }
+        const wrapper = element.ownerDocument.createElement("div");
+        wrapper.setAttribute("class", "qti-ext-table-cell-content");
+        for (const child of Array.from(cell.childNodes)) wrapper.appendChild(child.cloneNode(true));
+        return parseHTMLElement(wrapper, options, column);
+      })
+    );
+    return <QtiTable key={key} table={table} contents={contents} />;
+  } catch {
+    return (
+      <p key={key} role="alert">
+        표 XML의 구조·크기·서식 정보를 확인해 주세요.
+      </p>
+    );
+  }
+}
+
 export const parseHTMLElement = (
   element: Element,
   options: QTIParserOptions,
@@ -97,6 +142,8 @@ export const parseHTMLElement = (
 ): React.ReactElement | null => {
   const tagName = element.tagName.toLowerCase();
   const className = element.getAttribute("class") || element.getAttribute("className") || "";
+
+  if (isQtiTable(element)) return parseQtiTable(element, options, `table-${index}`);
 
   if (
     isStandaloneMathBlankMarkup(className) &&
@@ -420,7 +467,17 @@ export const parseHTMLElement = (
       }
 
       return (
-        <span key={`span-${index}`} className={className} style={vcq.style} {...vcq.dataAttrs}>
+        <span
+          key={`span-${index}`}
+          className={className}
+          style={vcq.style}
+          {...vcq.dataAttrs}
+          data-qti-show-border={
+            className.split(/\s+/).includes("qti-ext-table-blank")
+              ? (element.getAttribute("data-qti-show-border") ?? undefined)
+              : undefined
+          }
+        >
           {className.includes("qti-ext-blank-content") && !element.textContent?.trim()
             ? "\u00A0"
             : processedChildren}
