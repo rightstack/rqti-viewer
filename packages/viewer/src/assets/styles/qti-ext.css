@@ -793,12 +793,14 @@ span.qti-ext-question-number {
   grid-template-columns: auto minmax(0, 1fr);
 }
 
-.qti-ext-question--number-inline > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) {
+.qti-ext-question--number-inline
+  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) {
   grid-row: 1;
   grid-column: 1;
 }
 
-.qti-ext-question--number-inline > :not(.qti-ext-question-number, .qti-ext-question-number-anchor) {
+.qti-ext-question--number-inline
+  > :not(.qti-ext-question-number, .qti-ext-question-number-anchor) {
   grid-column: 2;
 
   min-width: 0;
@@ -807,18 +809,24 @@ span.qti-ext-question-number {
 /* 보기 라벨은 테두리 위(top: -1em)로 걸린다. 번호 다음이 보기이면 그 높이만큼 위를 비우고,
    번호 윗선을 라벨까지 포함한 보기 윗선에 맞춘다. 인터랙션으로 한 겹 감싼 경우도 같다. */
 .qti-ext-question--number-inline:has(
-  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) + .qti-ext-example
-),
+    > :is(.qti-ext-question-number, .qti-ext-question-number-anchor)
+      + .qti-ext-example
+  ),
 .qti-ext-question--number-inline:has(
-  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) + * > .qti-ext-example:first-child
-) {
-  --qti-example-label-overhang: calc(var(--qti-example-stimulus-font-size, 1em) * 0.7);
+    > :is(.qti-ext-question-number, .qti-ext-question-number-anchor)
+      + *
+      > .qti-ext-example:first-child
+  ) {
+  --qti-example-label-overhang: calc(
+    var(--qti-example-stimulus-font-size, 1em) * 0.7
+  );
 
   padding-top: var(--qti-example-label-overhang);
 }
 
 .qti-ext-question--number-inline:has(
-    > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) + .qti-ext-example
+    > :is(.qti-ext-question-number, .qti-ext-question-number-anchor)
+      + .qti-ext-example
   )
   > :is(.qti-ext-question-number, .qti-ext-question-number-anchor),
 .qti-ext-question--number-inline:has(
@@ -1629,8 +1637,10 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   box-sizing: border-box;
   min-height: 2em;
   padding-block: calc(
-    (2em - var(--qti-text-entry-line, 1.25) * 1em - 2 * var(--qti-option-border-width, 1px)) /
-      2
+    (
+        2em - var(--qti-text-entry-line, 1.25) * 1em - 2 *
+          var(--qti-option-border-width, 1px)
+      ) / 2
   );
 
   border-width: var(--qti-option-border-width);
@@ -1642,9 +1652,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 
   font-size: var(--qti-font-size-base, inherit);
 
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-focus),
@@ -1667,14 +1675,14 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 }
 
 .qti-text-entry__control:has(
-  > textarea.qti-ext-text-entry-input:hover:not(
-      :disabled,
-      :focus,
-      .qti-ext-text-entry-input-focus,
-      .qti-ext-text-entry-input-correct,
-      .qti-ext-text-entry-input-incorrect
-    )
-) {
+    > textarea.qti-ext-text-entry-input:hover:not(
+        :disabled,
+        :focus,
+        .qti-ext-text-entry-input-focus,
+        .qti-ext-text-entry-input-correct,
+        .qti-ext-text-entry-input-incorrect
+      )
+  ) {
   border-color: var(--qti-option-border-hover);
 
   background-color: var(--qti-option-bg-hover);
@@ -1689,8 +1697,10 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   box-sizing: border-box;
   min-height: 2em;
   padding-block: calc(
-    (2em - var(--qti-text-entry-line, 1.25) * 1em - 2 * var(--qti-option-border-width, 1px)) /
-      2
+    (
+        2em - var(--qti-text-entry-line, 1.25) * 1em - 2 *
+          var(--qti-option-border-width, 1px)
+      ) / 2
   );
 
   border-width: var(--qti-option-border-width);
@@ -1702,9 +1712,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 
   font-size: var(--qti-font-size-base, inherit);
 
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-focus),
@@ -1727,14 +1735,14 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 }
 
 .qti-text-entry__control:has(
-  > textarea.qti-ext-text-entry-input:hover:not(
-      :disabled,
-      :focus,
-      .qti-ext-text-entry-input-focus,
-      .qti-ext-text-entry-input-correct,
-      .qti-ext-text-entry-input-incorrect
-    )
-) {
+    > textarea.qti-ext-text-entry-input:hover:not(
+        :disabled,
+        :focus,
+        .qti-ext-text-entry-input-focus,
+        .qti-ext-text-entry-input-correct,
+        .qti-ext-text-entry-input-incorrect
+      )
+  ) {
   border-color: var(--qti-option-border-hover);
 
   background-color: var(--qti-option-bg-hover);
@@ -5575,10 +5583,10 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
    한 그리드 안에서는 행마다 높이가 달라도 되고, 단 밖 단독 그리드는 변수가 없어 자연 높이를 유지한다.
    일반 그리드는 행 박스에 적용(셀은 stretch로 따라옴). */
 .qti-ext-vcq-row:not(
-  .qti-ext-vcq-row--carry,
-  .qti-ext-vcq-row--narrow,
-  .qti-ext-vcq-row--spacer
-) {
+    .qti-ext-vcq-row--carry,
+    .qti-ext-vcq-row--narrow,
+    .qti-ext-vcq-row--spacer
+  ) {
   min-height: max(
     calc(var(--vcq-cell) + 2 * var(--vcq-pad)),
     var(--vcq-row-min, 0px)
@@ -5623,9 +5631,9 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   > .qti-ext-vcq-row
   > .qti-ext-vcq-cell--merged:has(
     :is(
-      .qti-ext-vcq-merged-input--fallback,
-      .qti-ext-vcq-merged-display--fallback
-    )
+        .qti-ext-vcq-merged-input--fallback,
+        .qti-ext-vcq-merged-display--fallback
+      )
   ) {
   max-width: none;
 }
@@ -6376,9 +6384,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 
 /* 세로셈 수식 빈칸은 문장 빈칸 2em 최소 너비를 쓰지 않는다. 최소 너비는 열이다. */
 .qti-ext-vcq-grid .qti-ext-mjx-blank-slot,
-.qti-ext-vcq-grid
-  .qti-ext-math-input-blank--display
-  .qti-ext-mjx-blank-slot {
+.qti-ext-vcq-grid .qti-ext-math-input-blank--display .qti-ext-mjx-blank-slot {
   min-width: var(--vcq-col);
 }
 
@@ -6413,9 +6419,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   grid-area: 1 / 1;
 
   /* 빈칸 박스 바닥 크기: 셀이 아니라 박스 크기(--vcq-blank-box-*) 기준으로 작게. 에디터 비율(40/55) */
-  width: calc(
-    var(--vcq-blank-box-col) - 2 * var(--qti-math-blank-pad, 0.2em)
-  );
+  width: calc(var(--vcq-blank-box-col) - 2 * var(--qti-math-blank-pad, 0.2em));
   height: calc(
     var(--vcq-blank-box-size, var(--qti-math-blank-size, 2em)) - 2 *
       var(--qti-math-blank-pad, 0.2em)
@@ -6829,9 +6833,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 }
 
 @supports (grid-template-columns: subgrid) {
-  .qti-ext-vcq-grid--shared-cols
-    > .qti-ext-vcq-row
-    > .qti-ext-vcq-cell--merged,
+  .qti-ext-vcq-grid--shared-cols > .qti-ext-vcq-row > .qti-ext-vcq-cell--merged,
   .qti-ext-vcq-grid--overlay-grid
     > .qti-ext-vcq-row
     > .qti-ext-vcq-cell--merged:not(
@@ -6869,9 +6871,9 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 .qti-ext-vcq-grid--size-small
   .qti-ext-vcq-cell--merged:has(
     :is(
-      .qti-ext-vcq-merged-input:not(.qti-ext-vcq-merged-input--fallback),
-      .qti-ext-vcq-merged-display:not(.qti-ext-vcq-merged-display--fallback)
-    )
+        .qti-ext-vcq-merged-input:not(.qti-ext-vcq-merged-input--fallback),
+        .qti-ext-vcq-merged-display:not(.qti-ext-vcq-merged-display--fallback)
+      )
   )
   .qti-ext-vcq-merged-answer-slot {
   align-self: stretch;
@@ -6973,7 +6975,9 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   -webkit-text-fill-color: transparent;
 }
 
-.qti-ext-vcq-cell--merged .qti-ext-vcq-merged-input--fallback > .qti-ext-mathfield {
+.qti-ext-vcq-cell--merged
+  .qti-ext-vcq-merged-input--fallback
+  > .qti-ext-mathfield {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -8374,7 +8378,8 @@ p:has(.qti-ext-image-input-blank) {
 }
 
 /* 이미지도 글줄 기준선이 없다. 첫 내용이 이미지 빈칸일 때만 번호를 위에 둔다. */
-.qti-ext-sub-question > .qti-ext-figure:first-child:has(.qti-ext-image-input-blank),
+.qti-ext-sub-question
+  > .qti-ext-figure:first-child:has(.qti-ext-image-input-blank),
 .qti-ext-sub-question > .qti-ext-image-input-blank:first-child {
   align-self: start;
 }
@@ -8398,8 +8403,13 @@ p:has(.qti-ext-image-input-blank) {
   margin-top: 0;
 }
 
-/* 번호는 첫 블록의 글줄에 맞춘다. 문단·발문만 기준선이다. */
-.qti-ext-sub-question:has(> :is(p, .qti-ext-prompt):first-child) {
+/* 번호는 첫 블록의 글줄에 맞춘다. 문단·발문, 그리고 첫 내용이 수식 빈칸일 때 기준선이다.
+   수식 빈칸은 소문항 안 div 한 겹 뒤에 온다. */
+.qti-ext-sub-question:has(> :is(p, .qti-ext-prompt):first-child),
+.qti-ext-sub-question:has(> .qti-ext-math-input-blank:first-child),
+.qti-ext-sub-question:has(
+    > :first-child > .qti-ext-math-input-blank:first-child
+  ) {
   align-items: baseline;
 }
 
@@ -8415,21 +8425,26 @@ p:has(.qti-ext-image-input-blank) {
 
 /* 핫텍스트는 인터랙션 안 첫 블록이 문단일 때만 기준선이다. 보기는 위쪽 정렬을 유지한다. */
 .qti-ext-sub-question:has(
-  > .qti-ext-hottext-interaction:first-child > .qti-ext-hottext-paragraph:first-child
-) {
+    > .qti-ext-hottext-interaction:first-child
+      > .qti-ext-hottext-paragraph:first-child
+  ) {
   align-items: baseline;
 }
 
 /* 정답란의 첫 자식은 답을 감싼 div다. 인라인 글자·분수 답은 번호와 글줄 기준선을 맞춘다. */
 .qti-ext-sub-question:has(
-  > :first-child
-    > .qti-ext-feedback-section-answer-item:first-child:not(.block):not(.rqti\:block)
-) {
+    > :first-child
+      > .qti-ext-feedback-section-answer-item:first-child:not(.block):not(
+        .rqti\:block
+      )
+  ) {
   align-items: baseline;
 }
 
 .qti-ext-sub-question:has(
-    > :first-child > :first-child > :is(.qti-ext-mathfield, .qti-ext-math-display)
+    > :first-child
+      > :first-child
+      > :is(.qti-ext-mathfield, .qti-ext-math-display)
   )
   .align-middle {
   vertical-align: baseline;
@@ -8515,7 +8530,8 @@ p:has(.qti-ext-image-input-blank) {
 
 .qti-ext-text-entry:hover > .qti-ext-cloze-group-delete,
 .qti-ext-text-entry:focus-within > .qti-ext-cloze-group-delete,
-.qti-ext-text-entry:has(.qti-ext-math-keyboard-shell--open) > .qti-ext-cloze-group-delete {
+.qti-ext-text-entry:has(.qti-ext-math-keyboard-shell--open)
+  > .qti-ext-cloze-group-delete {
   opacity: 1;
 }
 
