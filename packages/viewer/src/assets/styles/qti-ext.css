@@ -4594,8 +4594,6 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 .qti-ext-column .qti-text-entry--inline {
   min-width: 0;
   max-width: 100%;
-  margin-right: 0;
-  margin-left: 0;
 }
 
 /* ========================================================================
@@ -8368,6 +8366,17 @@ p:has(.qti-ext-image-input-blank) {
   margin-top: 0.75rem;
 
   counter-increment: sub-question;
+}
+
+/* 세로셈은 글줄 기준선이 없어 번호가 박스 아래로 내려간다. 첫 블록일 때만 위쪽에 둔다. */
+.qti-ext-sub-question > .qti-ext-vcq-grid:first-child {
+  align-self: start;
+}
+
+/* 이미지도 글줄 기준선이 없다. 첫 내용이 이미지 빈칸일 때만 번호를 위에 둔다. */
+.qti-ext-sub-question > .qti-ext-figure:first-child:has(.qti-ext-image-input-blank),
+.qti-ext-sub-question > .qti-ext-image-input-blank:first-child {
+  align-self: start;
 }
 
 .qti-ext-sub-question-answers > .qti-ext-sub-question {
