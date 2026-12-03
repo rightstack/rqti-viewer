@@ -8441,6 +8441,20 @@ p:has(.qti-ext-image-input-blank) {
   align-items: baseline;
 }
 
+/* 수식 빈칸 정답은 block이어도 문항과 같이 번호가 식 기준선에 온다.
+   줄을 가득 채워 답은 그대로 쌓이고, 기준선은 식에서 올라온다. */
+.qti-ext-sub-question:has(> :first-child .qti-ext-math-input-blank) {
+  align-items: baseline;
+}
+
+.qti-ext-sub-question:has(> :first-child .qti-ext-math-input-blank)
+  > :first-child
+  > .qti-ext-feedback-section-answer-item {
+  display: inline-block;
+
+  width: 100%;
+}
+
 .qti-ext-sub-question:has(
     > :first-child
       > :first-child
