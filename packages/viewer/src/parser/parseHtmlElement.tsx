@@ -12,6 +12,8 @@ import { parseTable } from "../components/table/parseTable";
 import { VcqColumnGroup } from "../components/VcqColumnGroup";
 import { VcqDivisionBarTrack } from "../components/VcqDivisionBarTrack";
 import { VcqSyntheticBracket } from "../components/VcqSyntheticBracket";
+import { isExternalGapTextPanel } from "../interactions/gap-match/gapTextPanel";
+import { GapTextPanelSlot } from "../interactions/gap-match/sharedGapMatchBankContext";
 import { MathInputBlankDisplayMarkup } from "../interactions/math-input-blank/MathInputBlankInteraction";
 import {
   extractResponseIds,
@@ -320,6 +322,16 @@ export const parseHTMLElement = (
 
   switch (tagName) {
     case "div": {
+      if (isExternalGapTextPanel(element)) {
+        return (
+          <GapTextPanelSlot
+            key={`gap-text-panel-${index}`}
+            element={element}
+            className={className}
+          />
+        );
+      }
+
       // div 내부에 qti-inline-choice-interaction만 단독으로 있는 경우 클래스 추가
       const hasOnlyDropdownDiv = hasOnlyInlineChoiceInteraction();
       const divClassName = hasOnlyDropdownDiv

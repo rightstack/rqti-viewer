@@ -26,6 +26,8 @@ interface TextEntryInputProps {
   variant?: "default" | "srq" | "cloze";
   /** 썸네일 빈 칸의 크기만 잡는 정답. 보이는 값에는 넣지 않는다. */
   measureValue?: string;
+  /** 칸 크기를 바꾸지 않는 겹침 요소. 빈칸 그룹형의 삭제 버튼이 쓴다. */
+  overlay?: ReactNode;
 }
 
 export const TextEntryInput = ({
@@ -45,6 +47,7 @@ export const TextEntryInput = ({
   ariaLabel,
   variant = "default",
   measureValue = "",
+  overlay,
 }: TextEntryInputProps) => {
   const isFraction = isFractionPartId(inputId);
   const sizeText = value === "" ? measureValue.replace(NEWLINE_RE, "") : "";
@@ -66,7 +69,8 @@ export const TextEntryInput = ({
     showSizer && "qti-ext-text-entry--measured",
     isPreview && "rqti:pointer-events-none"
   );
-  const showClozeFeedback = variant === "cloze" && value.trim() !== "";
+  const showClozeFeedback =
+    variant === "cloze" && (value.trim() !== "" || isAnswerIncorrect);
 
   const inputClassName = cn(
     "qti-ext-text-entry-input",
@@ -172,6 +176,7 @@ export const TextEntryInput = ({
         {field}
         {showPencil ? <Pencil className="qti-ext-text-entry-pencil" aria-hidden="true" /> : null}
       </span>
+      {overlay}
     </span>
   );
 };

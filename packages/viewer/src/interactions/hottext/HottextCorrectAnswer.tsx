@@ -76,6 +76,15 @@ function answerStimulus(interaction: Element): Element | null {
   );
 }
 
+function answersAreImages(
+  group: HottextCorrectAnswerGroup,
+  choices: Map<string, Element>,
+): boolean {
+  return (
+    group.ids.length > 0 && group.ids.every((id) => choices.get(id)?.querySelector("img") !== null)
+  );
+}
+
 function groupRow(groups: readonly Element[]): ChildNode[] {
   const doc = groups[0].ownerDocument;
   return groups.flatMap((group, index) =>
@@ -96,13 +105,16 @@ export function HottextCorrectAnswer({
     [qtiXml, responseIdentifier]
   );
   const choices = useMemo(() => hottextChoiceElements(interaction), [interaction]);
-  const showSurface = hottextCorrectAnswerUsesSurface(groups) && interaction !== null;
+  const showGroupSurface = interaction !== null && hottextCorrectAnswerUsesSurface(groups);
   const answerShapes = useMemo(() => answerShapesOf(groups), [groups]);
-  const contentGroups = interaction ? answerGroups(interaction) : [];
-  const stimulus = interaction && contentGroups.length === 0 ? answerStimulus(interaction) : null;
+  const contentGroups = interaction && showGroupSurface ? answerGroups(interaction) : [];
+  const stimulus =
+    interaction && showGroupSurface && contentGroups.length === 0
+      ? answerStimulus(interaction)
+      : null;
   const slice = contentGroups.length > 0 ? groupRow(contentGroups) : stimulus ? [stimulus] : [];
 
-  if (showSurface && interaction && slice.length > 0) {
+  if (showGroupSurface && slice.length > 0) {
     return (
       <div className="qti-ext-hottext-correct-answer qti-ext-hottext-correct-answer--surface">
         <HottextAnswerSurface
@@ -119,7 +131,7 @@ export function HottextCorrectAnswer({
     <div className="qti-ext-hottext-correct-answer">
       {groups.map((group) => (
         <div key={group.ids.join(",")} className="qti-ext-hottext-correct-answer-row">
-          {group.shape ? (
+          {group.shape && !answersAreImages(group, choices) ? (
             <span className="qti-ext-hottext-correct-answer-shape">
               {group.shape === "circle" ? (
                 <Circle

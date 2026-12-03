@@ -58,6 +58,11 @@ function isTextLineHost(node: React.ReactElement): boolean {
   return typeof node.type === "string" && TEXT_LINE_TAGS.has(node.type);
 }
 
+/** 종이 라벨만 첫 줄에 넣는다. 테마 번호는 문항 컨테이너 앞에 둔다. */
+function isPaperNumber(node: React.ReactNode): boolean {
+  return hasClassToken(node, "paper-question-label");
+}
+
 function leavesNumberToInteraction(node: React.ReactNode): boolean {
   if (!React.isValidElement(node)) return false;
   if (isOwnedBodyInteraction(node)) return true;
@@ -84,6 +89,7 @@ function prependInside(node: React.ReactElement, numberNode: React.ReactNode): R
  * 앵커의 첫 텍스트 줄 안에 번호를 넣는다.
  * 블록 p의 앞 형제로 두면 번호만 윗줄에 남으므로, p가 있으면 그 안으로 들어간다.
  * 세로셈(qti-ext-vcq)은 그리드가 깨지지 않게 상자 앞에 둔다.
+ * 종이 라벨 전용. 테마 번호는 attachThemeQuestionNumber를 쓴다.
  */
 function placeInFirstLine(node: React.ReactNode, numberNode: React.ReactNode): React.ReactNode {
   if (typeof node === "string" || typeof node === "number") {
@@ -143,7 +149,7 @@ function numberQuestion(question: React.ReactElement, numberNode: React.ReactNod
   if (index < 0) return question;
 
   const anchor = children[index];
-  if (leavesNumberToInteraction(anchor)) return question;
+  if (isPaperNumber(numberNode) && leavesNumberToInteraction(anchor)) return question;
 
   const placed = placeInFirstLine(anchor, numberNode);
   if (placed === anchor) return question;
@@ -165,8 +171,48 @@ function injectInto(node: React.ReactElement, numberNode: React.ReactNode): Reac
   return React.cloneElement(node, undefined, ...next);
 }
 
+const THEME_NUMBER_CLASS = {
+  top: "qti-ext-question--number-top",
+  inline: "qti-ext-question--number-inline",
+} as const;
+
+function attachInto(
+  node: React.ReactElement,
+  numberNode: React.ReactNode,
+  position: keyof typeof THEME_NUMBER_CLASS,
+): React.ReactElement {
+  if (hasClassToken(node, "qti-ext-question")) {
+    const className = `${classNameOf(node)} ${THEME_NUMBER_CLASS[position]}`.trim();
+    return React.cloneElement(
+      node,
+      { className },
+      withKey(numberNode, QN_NUMBER_KEY),
+      ...childrenOf(node),
+    );
+  }
+
+  const children = childrenOf(node);
+  const index = children.findIndex(containsQuestion);
+  if (index < 0) return node;
+
+  const next = [...children];
+  const child = children[index];
+  next[index] = React.isValidElement(child) ? attachInto(child, numberNode, position) : child;
+  return React.cloneElement(node, undefined, ...next);
+}
+
+/** 테마 문항번호를 div.qti-ext-question의 첫 자식으로 둔다. 위/앞은 컨테이너 클래스가 정한다. */
+export function attachThemeQuestionNumber(
+  tree: React.ReactNode,
+  numberNode: React.ReactNode,
+  position: keyof typeof THEME_NUMBER_CLASS,
+): React.ReactNode {
+  if (!tree || !React.isValidElement(tree)) return tree;
+  return attachInto(tree, numberNode, position);
+}
+
 /**
- * 문항 번호(앞)를 div.qti-ext-question의 첫 의미 있는 child 첫 줄에 넣는다.
+ * 종이 라벨을 div.qti-ext-question의 첫 의미 있는 child 첫 줄에 넣는다.
  * 앞의 빈 텍스트와 빈 p는 건너뛴다. 그 child가 빈칸매칭·핫텍스트·핫스팟이면
  * 번호를 형제 span으로 두지 않고, 각 인터랙션이 본문 첫 줄에 넣게 둔다.
  */

@@ -15,6 +15,7 @@ import {
   parseHottextInteraction,
   parseInlineChoiceInteraction,
   parseMatchInteraction,
+  parseClozeGroupInputInteraction,
   parseImageInputBlankInteraction,
   parseMathInputBlankInteraction,
   parseOrderInteraction,
@@ -103,7 +104,8 @@ export const parseNode = (
       // 각 parser가 custom-interaction-type-identifier를 보고 자기 유형만 처리한다.
       parsedInteraction =
         parseMathInputBlankInteraction(element, options, index) ??
-        parseImageInputBlankInteraction(element, options, index);
+        parseImageInputBlankInteraction(element, options, index) ??
+        parseClozeGroupInputInteraction(element, options);
       break;
     default:
       break;

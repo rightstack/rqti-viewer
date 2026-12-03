@@ -747,6 +747,9 @@
 
 /* Question Container */
 .qti-ext-question {
+  /* 소문항 번호는 문항마다 1부터 센다. */
+  counter-reset: sub-question 0;
+
   @apply rqti:pb-[54px];
 
   /* 폰트는 .qti-ext-container에서 상속 */
@@ -780,13 +783,51 @@ span.qti-ext-question-number {
   margin-bottom: 0.25rem;
 }
 
-/* 문항 번호 - position: inline (item-body 첫 자식으로 번호, 같은 줄) */
-.qti-ext-question-number-inline {
-  display: flex;
+/* 앞: 번호는 1열, 본문 블록은 모두 2열. 번호 너비만큼만 본문이 밀린다. */
+.qti-ext-question--number-inline {
+  display: grid;
+  overflow: visible;
 
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
+  align-items: start;
+  column-gap: 0.25rem;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.qti-ext-question--number-inline > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.qti-ext-question--number-inline > :not(.qti-ext-question-number, .qti-ext-question-number-anchor) {
+  grid-column: 2;
+
+  min-width: 0;
+}
+
+/* 보기 라벨은 테두리 위(top: -1em)로 걸린다. 번호 다음이 보기이면 그 높이만큼 위를 비우고,
+   번호 윗선을 라벨까지 포함한 보기 윗선에 맞춘다. 인터랙션으로 한 겹 감싼 경우도 같다. */
+.qti-ext-question--number-inline:has(
+  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) + .qti-ext-example
+),
+.qti-ext-question--number-inline:has(
+  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) + * > .qti-ext-example:first-child
+) {
+  --qti-example-label-overhang: calc(var(--qti-example-stimulus-font-size, 1em) * 0.7);
+
+  padding-top: var(--qti-example-label-overhang);
+}
+
+.qti-ext-question--number-inline:has(
+    > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) + .qti-ext-example
+  )
+  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor),
+.qti-ext-question--number-inline:has(
+    > :is(.qti-ext-question-number, .qti-ext-question-number-anchor)
+      + *
+      > .qti-ext-example:first-child
+  )
+  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor) {
+  margin-top: calc(var(--qti-example-label-overhang) * -1);
 }
 
 /**
@@ -830,6 +871,16 @@ span.qti-ext-question-number {
   );
 
   @apply rqti:relative rqti:mt-6 rqti:mb-3 rqti:rounded-lg rqti:px-3 rqti:pb-3;
+}
+
+.qti-ext-question--number-inline
+  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor)
+  + .qti-ext-example,
+.qti-ext-question--number-inline
+  > :is(.qti-ext-question-number, .qti-ext-question-number-anchor)
+  + *
+  > .qti-ext-example:first-child {
+  margin-top: 0;
 }
 
 /* 보기 라벨 */
@@ -1328,6 +1379,7 @@ span.qti-ext-question-number {
   --qti-text-entry-min-box: calc(
     3em + 16px + 2 * var(--qti-option-border-width, 1px)
   );
+  --qti-text-entry-line: 1.25;
 
   @apply rqti:relative;
 }
@@ -1418,11 +1470,19 @@ span.qti-ext-question-number {
 textarea.qti-ext-text-entry-input {
   display: block;
 
-  margin: 0;
+  flex: 0 0 auto;
 
+  min-height: auto;
+  margin: 0;
+  padding-block: 0;
+
+  /* 테두리는 바깥 control이 그린다. textarea까지 그리면 빈 칸이 두 겹이 된다. */
+  border: none;
   outline: none;
 
-  line-height: inherit;
+  background: transparent;
+
+  line-height: var(--qti-text-entry-line, 1.25);
 
   resize: none;
   appearance: none;
@@ -1430,13 +1490,7 @@ textarea.qti-ext-text-entry-input {
 }
 
 textarea.qti-ext-text-entry-input:placeholder-shown {
-  overflow: hidden;
-
-  width: var(--qti-text-entry-min-box);
-  min-width: var(--qti-text-entry-min-box);
-  max-width: var(--qti-text-entry-min-box);
-  height: 2em;
-
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1566,6 +1620,126 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   margin-left: auto;
 }
 
+/* textarea 테두리는 끄고, 칸 상자는 control 하나다. */
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input) {
+  display: flex;
+
+  align-items: center;
+
+  box-sizing: border-box;
+  min-height: 2em;
+  padding-block: calc(
+    (2em - var(--qti-text-entry-line, 1.25) * 1em - 2 * var(--qti-option-border-width, 1px)) /
+      2
+  );
+
+  border-width: var(--qti-option-border-width);
+  border-style: solid;
+  border-color: var(--qti-option-border);
+  border-radius: var(--qti-option-border-radius);
+
+  background-color: var(--qti-option-bg);
+
+  font-size: var(--qti-font-size-base, inherit);
+
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-focus),
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input:focus) {
+  border-color: var(--qti-option-border-selected);
+
+  background-color: var(--qti-option-bg-selected);
+}
+
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-correct) {
+  border-color: var(--qti-option-border-correct);
+
+  background-color: var(--qti-option-bg-correct);
+}
+
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-incorrect) {
+  border-color: var(--qti-option-border-incorrect);
+
+  background-color: var(--qti-option-bg-incorrect);
+}
+
+.qti-text-entry__control:has(
+  > textarea.qti-ext-text-entry-input:hover:not(
+      :disabled,
+      :focus,
+      .qti-ext-text-entry-input-focus,
+      .qti-ext-text-entry-input-correct,
+      .qti-ext-text-entry-input-incorrect
+    )
+) {
+  border-color: var(--qti-option-border-hover);
+
+  background-color: var(--qti-option-bg-hover);
+}
+
+/* textarea 테두리는 끄고, 칸 상자는 control 하나다. */
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input) {
+  display: flex;
+
+  align-items: center;
+
+  box-sizing: border-box;
+  min-height: 2em;
+  padding-block: calc(
+    (2em - var(--qti-text-entry-line, 1.25) * 1em - 2 * var(--qti-option-border-width, 1px)) /
+      2
+  );
+
+  border-width: var(--qti-option-border-width);
+  border-style: solid;
+  border-color: var(--qti-option-border);
+  border-radius: var(--qti-option-border-radius);
+
+  background-color: var(--qti-option-bg);
+
+  font-size: var(--qti-font-size-base, inherit);
+
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-focus),
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input:focus) {
+  border-color: var(--qti-option-border-selected);
+
+  background-color: var(--qti-option-bg-selected);
+}
+
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-correct) {
+  border-color: var(--qti-option-border-correct);
+
+  background-color: var(--qti-option-bg-correct);
+}
+
+.qti-text-entry__control:has(> textarea.qti-ext-text-entry-input-incorrect) {
+  border-color: var(--qti-option-border-incorrect);
+
+  background-color: var(--qti-option-bg-incorrect);
+}
+
+.qti-text-entry__control:has(
+  > textarea.qti-ext-text-entry-input:hover:not(
+      :disabled,
+      :focus,
+      .qti-ext-text-entry-input-focus,
+      .qti-ext-text-entry-input-correct,
+      .qti-ext-text-entry-input-incorrect
+    )
+) {
+  border-color: var(--qti-option-border-hover);
+
+  background-color: var(--qti-option-bg-hover);
+}
+
 /* 썸네일 빈 칸: 정답 글자는 숨기고, 그 칸이 정답을 담았을 때의 크기만 남긴다. */
 .qti-ext-text-entry.qti-text-entry--inline.qti-ext-text-entry--measured,
 .rqti-viewer
@@ -1593,7 +1767,16 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   width: fit-content;
   min-width: var(--qti-text-entry-min-box);
   max-width: 100%;
+  min-height: 0;
   margin-left: auto;
+  padding: 0;
+
+  /* cloze 빈 칸은 control이 contents라 textarea 테두리 하나만 남는다.
+     SRQ는 크기 그리드라 control 상자가 남으므로, 그 테두리를 빼 textarea와 겹치지 않게 한다. */
+  border-width: 0;
+
+  background-color: transparent;
+  box-shadow: none;
 }
 
 .qti-ext-text-entry--measured .qti-ext-text-entry-sizer,
@@ -1636,6 +1819,13 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   min-width: 0;
   max-width: none;
   height: 100%;
+
+  border-width: var(--qti-option-border-width);
+  border-style: solid;
+  border-color: var(--qti-option-border);
+  border-radius: var(--qti-option-border-radius);
+
+  background-color: var(--qti-option-bg);
 
   text-overflow: clip;
   white-space: pre-wrap;
@@ -7926,6 +8116,12 @@ p:has(.qti-ext-image-input-blank) {
   border: none;
 }
 
+/* 본문 가운데 정렬은 정답 칸에 남기지 않는다. 소문항도 일반 문항처럼 왼쪽에 둔다. */
+.qti-ext-hottext-correct-answer--surface
+  :is(.qti-align-center, .qti-align-right, .qti-align-justify) {
+  text-align: left;
+}
+
 /* 괄호 묶음은 한 덩어리다. 남은 줄에 안 들어가면 그룹 앞에서 줄을 바꾼다.
    문단 text-indent는 상속되므로, inline-block 묶음의 첫 줄에는 적용하지 않는다. */
 .qti-ext-hottext-group {
@@ -8154,4 +8350,194 @@ p:has(.qti-ext-image-input-blank) {
 
 .qti-ext-hottext-mark--expected {
   z-index: 0;
+}
+
+/* 소문항 번호는 본문과 정답란에서 각각 1부터 센다. 선택지 choice-index와 섞지 않는다. */
+.qti-ext-sub-question-answers {
+  counter-reset: sub-question 0;
+}
+
+.qti-ext-sub-question {
+  display: grid;
+
+  align-items: start;
+  column-gap: 0.35em;
+  grid-template-columns: auto minmax(0, 1fr);
+
+  min-width: 0;
+  margin-top: 0.75rem;
+
+  counter-increment: sub-question;
+}
+
+.qti-ext-sub-question-answers > .qti-ext-sub-question {
+  margin-top: 0;
+}
+
+.qti-ext-sub-question:has(.qti-ext-hottext-paragraph) {
+  align-items: baseline;
+}
+
+/* 이미지 핫텍스트와 정답 표면은 글줄 기준선이 없다. 번호는 위에 두고 도형은 선택지 측정만 따른다. */
+.qti-ext-sub-question:has(.qti-ext-hottext--image),
+.qti-ext-sub-question:has(.qti-ext-hottext-correct-answer--surface) {
+  align-items: start;
+}
+
+.qti-ext-question > .qti-ext-sub-question:first-child,
+.qti-ext-sub-question-answers > .qti-ext-sub-question:first-child {
+  margin-top: 0;
+}
+
+/* 번호는 첫 블록의 글줄에 맞춘다. 문단·발문만 기준선이다. */
+.qti-ext-sub-question:has(> :is(p, .qti-ext-prompt):first-child) {
+  align-items: baseline;
+}
+
+.qti-ext-question
+  > :is(
+    .qti-ext-question-number,
+    .qti-ext-question-number-anchor,
+    .qti-ext-question-number-region
+  ):first-child
+  + .qti-ext-sub-question {
+  margin-top: 0;
+}
+
+/* 핫텍스트는 인터랙션 안 첫 블록이 문단일 때만 기준선이다. 보기는 위쪽 정렬을 유지한다. */
+.qti-ext-sub-question:has(
+  > .qti-ext-hottext-interaction:first-child > .qti-ext-hottext-paragraph:first-child
+) {
+  align-items: baseline;
+}
+
+/* 정답란의 첫 자식은 답을 감싼 div다. 인라인 글자·분수 답은 번호와 글줄 기준선을 맞춘다. */
+.qti-ext-sub-question:has(
+  > :first-child
+    > .qti-ext-feedback-section-answer-item:first-child:not(.block):not(.rqti\:block)
+) {
+  align-items: baseline;
+}
+
+.qti-ext-sub-question:has(
+    > :first-child > :first-child > :is(.qti-ext-mathfield, .qti-ext-math-display)
+  )
+  .align-middle {
+  vertical-align: baseline;
+}
+
+.qti-ext-sub-question::before {
+  content: "(" counter(sub-question) ")";
+
+  grid-row: 1;
+  grid-column: 1;
+}
+
+/* 소문항 블록에 둔다. 드롭다운 직계 자식 규칙보다 뒤에 있어도 대상이 달라 덮지 않는다. */
+/* stylelint-disable-next-line no-descending-specificity */
+.qti-ext-sub-question > * {
+  grid-column: 2;
+
+  min-width: 0;
+}
+
+.qti-ext-sub-question-answers:has(> .qti-ext-sub-question) {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.qti-ext-cloze-group-field {
+  display: inline-flex;
+
+  align-items: center;
+
+  max-width: 100%;
+
+  vertical-align: middle;
+}
+
+/* 다음 칸이 있을 때만 이 칸 뒤에 쉼표를 붙인다. 마지막 칸과 추가 버튼에는 없다. */
+.qti-ext-cloze-group-field:has(+ .qti-ext-cloze-group-field)::after {
+  content: ",";
+
+  align-self: center;
+}
+
+/* 칸 크기는 text-entry 클래스가 정한다. flex 축소로 상자가 줄어들지 않게 한다. */
+.qti-ext-cloze-group-field > .qti-ext-text-entry {
+  flex: 0 0 auto;
+}
+
+/* 칸 오른쪽 끝, 위쪽 테두리 바로 위. 호버·포커스된 칸에서만 보인다. */
+.qti-ext-cloze-group-delete {
+  position: absolute;
+  top: -0.75em;
+  right: 0;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 0.75em;
+  height: 0.75em;
+
+  color: var(--color-muted-foreground);
+
+  opacity: 0;
+}
+
+/* 칸 테두리와 아이콘 사이를 이어, 포인터를 올려도 호버가 끊기지 않게 한다. */
+.qti-ext-cloze-group-delete::before {
+  content: "";
+
+  position: absolute;
+  top: 100%;
+  right: 0;
+
+  width: 100%;
+  height: 0.5em;
+}
+
+.qti-ext-cloze-group-delete > svg {
+  width: 0.75em;
+  height: 0.75em;
+}
+
+.qti-ext-text-entry:hover > .qti-ext-cloze-group-delete,
+.qti-ext-text-entry:focus-within > .qti-ext-cloze-group-delete,
+.qti-ext-text-entry:has(.qti-ext-math-keyboard-shell--open) > .qti-ext-cloze-group-delete {
+  opacity: 1;
+}
+
+.qti-ext-cloze-group-add {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 2em;
+  height: 2em;
+
+  border-width: var(--qti-option-border-width);
+  border-style: dashed;
+  border-color: var(--qti-option-border);
+  border-radius: var(--qti-option-border-radius);
+
+  background-color: var(--qti-option-bg);
+
+  color: var(--qti-option-border-selected);
+  vertical-align: middle;
+
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+}
+
+.qti-ext-cloze-group-add:hover {
+  border-color: var(--qti-option-border-hover);
+}
+
+.qti-ext-cloze-group-add > svg {
+  width: 1em;
+  height: 1em;
 }

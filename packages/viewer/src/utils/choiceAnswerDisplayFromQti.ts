@@ -713,6 +713,430 @@ export function buildCorrectAnswerFeedbackSegments(
   return out;
 }
 
+const SUB_QUESTION_CLASS = "qti-ext-sub-question";
+
+export type CorrectAnswerFeedbackGroup = {
+  kind: "plain" | "subQuestion";
+  key: string;
+  segments: CorrectAnswerFeedbackSegment[];
+  /** 이 묶음의 기존 정답 렌더에 넘길 XML. 소문항이면 그 요소만 담는다. */
+  qtiXml: string | null;
+};
+
+function elementClassNames(element: Element): string[] {
+  return (element.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
+}
+
+function isSubQuestionDiv(element: Element): boolean {
+  return element.localName === "div" && elementClassNames(element).includes(SUB_QUESTION_CLASS);
+}
+
+function nearestSubQuestion(element: Element | null): Element | null {
+  let current = element;
+  while (current) {
+    if (isSubQuestionDiv(current)) return current;
+    current = current.parentElement;
+  }
+  return null;
+}
+
+/** 다른 소문항 안에 들어 있지 않은 소문항만 정답 그룹의 루트가 된다. */
+function outermostSubQuestions(subQuestions: Element[]): Element[] {
+  return subQuestions.filter((element) => nearestSubQuestion(element.parentElement) === null);
+}
+
+function columnGroupContainsSubQuestion(group: Element): boolean {
+  return Array.from(group.querySelectorAll("div")).some(isSubQuestionDiv);
+}
+
+function listSubQuestionElements(doc: Document): Element[] {
+  return Array.from(doc.querySelectorAll("div")).filter(isSubQuestionDiv);
+}
+
+function serializeXmlElement(element: Element): string {
+  return new XMLSerializer().serializeToString(element);
+}
+
+function serializeXmlElements(elements: Element[]): string {
+  return `<div>${elements.map((element) => serializeXmlElement(element)).join("")}</div>`;
+}
+
+function collectScopeResponseIds(root: Element): Set<string> {
+  const ids = new Set<string>();
+  const visit = (element: Element) => {
+    const responseId = element.getAttribute("response-identifier")?.trim();
+    if (responseId) ids.add(responseId);
+    const latex = element.getAttribute("data-latex");
+    if (latex) {
+      for (const id of extractResponseIds(latex)) ids.add(id);
+    }
+    for (const child of element.children) visit(child);
+  };
+  visit(root);
+  return ids;
+}
+
+function filterCorrectAnswerToIds(
+  correctAnswer: Record<string, unknown>,
+  ids: Set<string>,
+): ResponseValueMap {
+  const out: ResponseValueMap = {};
+  for (const [key, value] of Object.entries(correctAnswer)) {
+    if (ids.has(key)) out[key] = value as ResponseValueMap[string];
+  }
+  return out;
+}
+
+function findResponseHost(doc: Document, id: string): Element | null {
+  for (const element of doc.querySelectorAll("[response-identifier]")) {
+    if (element.getAttribute("response-identifier")?.trim() === id) return element;
+  }
+  for (const element of doc.querySelectorAll("[data-latex]")) {
+    if (extractResponseIds(element.getAttribute("data-latex") ?? "").includes(id)) return element;
+  }
+  return null;
+}
+
+function compareDocumentOrder(a: Element, b: Element): number {
+  if (a === b) return 0;
+  const position = a.compareDocumentPosition(b);
+  if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+  if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+  return 0;
+}
+
+const VCQ_GRID_CLASS = "qti-ext-vcq-grid";
+const VCQ_RESPONSE_GRID_CLASS = "qti-ext-vcq-grid--response";
+const VCQ_COLUMN_GROUP_CLASS = "qti-ext-column-group";
+const VCQ_COLUMN_CLASS = "qti-ext-column";
+
+function isVcqResponseGridElement(element: Element): boolean {
+  const names = elementClassNames(element);
+  return names.includes(VCQ_GRID_CLASS) && names.includes(VCQ_RESPONSE_GRID_CLASS);
+}
+
+function parseQtiXmlDocument(qtiXml: string | null | undefined): Document | null {
+  if (!qtiXml?.trim()) return null;
+  const doc = new DOMParser().parseFromString(qtiXml, "text/xml");
+  if (doc.querySelector("parsererror")) return null;
+  return doc;
+}
+
+function isVcqColumnElement(element: Element): boolean {
+  return elementClassNames(element).includes(VCQ_COLUMN_CLASS);
+}
+
+function outermostVcqColumnGroup(element: Element): Element | null {
+  let found: Element | null = null;
+  let parent = element.parentElement;
+  while (parent) {
+    if (elementClassNames(parent).includes(VCQ_COLUMN_GROUP_CLASS)) found = parent;
+    parent = parent.parentElement;
+  }
+  return found;
+}
+
+function columnContainsResponseGrid(column: Element): boolean {
+  return Array.from(column.querySelectorAll("div")).some(isVcqResponseGridElement);
+}
+
+/** 단 묶음의 직계 단 중 응답 세로셈이 있는 단. */
+function responseColumns(group: Element): Element[] {
+  return Array.from(group.children).filter(
+    (child) => isVcqColumnElement(child) && columnContainsResponseGrid(child),
+  );
+}
+
+function outermostResponseGrids(root: Element): Element[] {
+  const grids = Array.from(root.querySelectorAll("div")).filter(isVcqResponseGridElement);
+  return grids.filter((grid) => !grids.some((other) => other !== grid && other.contains(grid)));
+}
+
+/** 응답 단이 둘 이상일 때 보기 단만 뺀 복제본. 단 너비는 유지하고 테두리는 뺀다. */
+function columnGroupWithResponseColumns(group: Element): Element {
+  const clone = group.cloneNode(true) as Element;
+  const classNames = new Set(elementClassNames(clone));
+  classNames.add("qti-ext-column-group--answer");
+  clone.setAttribute("class", Array.from(classNames).join(" "));
+  const sourceCount = Array.from(clone.children).filter(isVcqColumnElement).length;
+  for (const child of Array.from(clone.children)) {
+    if (!isVcqColumnElement(child) || !columnContainsResponseGrid(child)) child.remove();
+  }
+  const keptCount = Array.from(clone.children).filter(isVcqColumnElement).length;
+  if (sourceCount > keptCount && keptCount >= 2) {
+    clone.setAttribute("data-vcq-source-columns", String(sourceCount));
+  }
+  return clone;
+}
+
+/** 이 범위의 루트가 아닌 소문항. 그룹 루트 래퍼는 정답 컨테이너가 다시 붙인다. */
+function nestedSubQuestionOwner(root: Element, grid: Element): Element | null {
+  const owner = nearestSubQuestion(grid);
+  if (!owner || owner === root || !root.contains(owner)) return null;
+  return owner;
+}
+
+function subQuestionShell(source: Element, children: Element[]): Element {
+  const shell = source.cloneNode(false) as Element;
+  for (const child of children) shell.appendChild(child);
+  return shell;
+}
+
+function markSubQuestions(scope: Element, handled: Set<Element>) {
+  for (const element of scope.querySelectorAll("div")) {
+    if (isSubQuestionDiv(element)) handled.add(element);
+  }
+}
+
+/**
+ * 정답란에 그릴 응답 세로셈.
+ * 그룹 루트 소문항 래퍼만 벗긴다. 그 안의 자식 소문항 래퍼는 문서 순서 그대로 둔다.
+ * 응답 단이 하나면 단을 벗기고, 둘 이상이면 보기 단만 빼고 단 너비는 유지한다.
+ */
+function layoutVcqAnswerElements(root: Element): Element[] {
+  const laid: Element[] = [];
+  const handledGroups = new Set<Element>();
+  const handledNested = new Set<Element>();
+
+  const appendNested = (nested: Element) => {
+    if (handledNested.has(nested)) return;
+    handledNested.add(nested);
+    laid.push(subQuestionShell(nested, layoutVcqAnswerElements(nested)));
+  };
+
+  for (const grid of outermostResponseGrids(root)) {
+    const nested = nestedSubQuestionOwner(root, grid);
+    if (nested && handledNested.has(nested)) continue;
+
+    const group = outermostVcqColumnGroup(grid);
+    const columnGroup = group !== null && root.contains(group) ? group : null;
+    const nestedInsideColumn =
+      nested !== null && columnGroup !== null && columnGroup.contains(nested);
+
+    if (nested && !nestedInsideColumn) {
+      appendNested(nested);
+      continue;
+    }
+
+    if (!columnGroup) {
+      laid.push(grid.cloneNode(true) as Element);
+      continue;
+    }
+
+    if (handledGroups.has(columnGroup)) continue;
+    handledGroups.add(columnGroup);
+    const columns = responseColumns(columnGroup);
+    if (columns.length >= 2) {
+      markSubQuestions(columnGroup, handledNested);
+      laid.push(columnGroupWithResponseColumns(columnGroup));
+      continue;
+    }
+
+    const scope = columns[0] ?? columnGroup;
+    for (const responseGrid of outermostResponseGrids(scope)) {
+      const inner = nestedSubQuestionOwner(root, responseGrid);
+      if (inner) {
+        appendNested(inner);
+        continue;
+      }
+      laid.push(responseGrid.cloneNode(true) as Element);
+    }
+  }
+
+  return laid;
+}
+
+export function getVcqAnswerLayoutElementsFromQtiXml(
+  qtiXml: string | null | undefined,
+): Element[] {
+  const doc = parseQtiXmlDocument(qtiXml);
+  if (!doc) return [];
+  return layoutVcqAnswerElements(doc.documentElement);
+}
+
+function buildVcqSubQuestionGroups(
+  subQuestions: Element[],
+  responseGrids: Element[],
+  correctAnswer: Record<string, unknown>,
+): CorrectAnswerFeedbackGroup[] {
+  const roots = outermostSubQuestions(subQuestions);
+  const outsideGrids = responseGrids.filter((grid) => nearestSubQuestion(grid) === null);
+  const pieces: Array<
+    { kind: "subQuestion"; element: Element } | { kind: "grid"; element: Element }
+  > = [
+    ...roots.map((element) => ({ kind: "subQuestion" as const, element })),
+    ...outsideGrids.map((element) => ({ kind: "grid" as const, element })),
+  ].sort((a, b) => compareDocumentOrder(a.element, b.element));
+
+  const groups: CorrectAnswerFeedbackGroup[] = [];
+  let pendingGrids: Element[] = [];
+  const pushPlain = (ids: Set<string>, qtiXml: string) => {
+    const index = groups.length;
+    groups.push({
+      kind: "plain",
+      key: `plain-${index}`,
+      segments: [
+        {
+          kind: "vcqGrid",
+          key: `vcq-plain-${index}`,
+          correctAnswer: filterCorrectAnswerToIds(correctAnswer, ids),
+        },
+      ],
+      qtiXml,
+    });
+  };
+  const flushGrids = () => {
+    let index = 0;
+    while (index < pendingGrids.length) {
+      const group = outermostVcqColumnGroup(pendingGrids[index]);
+      if (group && !columnGroupContainsSubQuestion(group)) {
+        while (
+          index < pendingGrids.length &&
+          outermostVcqColumnGroup(pendingGrids[index]) === group
+        ) {
+          index += 1;
+        }
+        pushPlain(collectScopeResponseIds(group), serializeXmlElement(group));
+        continue;
+      }
+      const ids = new Set<string>();
+      const bare: Element[] = [];
+      while (index < pendingGrids.length) {
+        const nextGroup = outermostVcqColumnGroup(pendingGrids[index]);
+        if (nextGroup && !columnGroupContainsSubQuestion(nextGroup)) break;
+        bare.push(pendingGrids[index]);
+        for (const id of collectScopeResponseIds(pendingGrids[index])) ids.add(id);
+        index += 1;
+      }
+      if (bare.length > 0) pushPlain(ids, serializeXmlElements(bare));
+    }
+    pendingGrids = [];
+  };
+
+  for (const piece of pieces) {
+    if (piece.kind === "grid") {
+      pendingGrids.push(piece.element);
+      continue;
+    }
+    flushGrids();
+    const index = roots.indexOf(piece.element);
+    groups.push({
+      kind: "subQuestion",
+      key: `sub-question-${index}`,
+      segments: [
+        {
+          kind: "vcqGrid",
+          key: `vcq-${index}`,
+          correctAnswer: filterCorrectAnswerToIds(
+            correctAnswer,
+            collectScopeResponseIds(piece.element),
+          ),
+        },
+      ],
+      qtiXml: serializeXmlElement(piece.element),
+    });
+  }
+  flushGrids();
+  return groups;
+}
+
+function groupSegmentsBySubQuestion(
+  doc: Document,
+  subQuestions: Element[],
+  segments: CorrectAnswerFeedbackSegment[],
+  qtiXml: string | null,
+): CorrectAnswerFeedbackGroup[] {
+  const owned = new Map<Element, CorrectAnswerFeedbackSegment[]>(
+    subQuestions.map((element) => [element, []]),
+  );
+  const outside: Array<{ segment: CorrectAnswerFeedbackSegment; anchor: Element | null }> = [];
+
+  for (const segment of segments) {
+    const host = findResponseHost(doc, segment.key);
+    const owner = host ? nearestSubQuestion(host) : null;
+    if (owner && owned.has(owner)) {
+      owned.get(owner)?.push(segment);
+    } else {
+      outside.push({ segment, anchor: host });
+    }
+  }
+
+  const pieces: Array<
+    | { kind: "subQuestion"; element: Element }
+    | { kind: "segment"; segment: CorrectAnswerFeedbackSegment; anchor: Element | null }
+  > = [
+    ...subQuestions.map((element) => ({ kind: "subQuestion" as const, element })),
+    ...outside.map((item) => ({ kind: "segment" as const, ...item })),
+  ].sort((a, b) => {
+    const aElement = a.kind === "subQuestion" ? a.element : a.anchor;
+    const bElement = b.kind === "subQuestion" ? b.element : b.anchor;
+    if (!aElement || !bElement) return aElement ? -1 : bElement ? 1 : 0;
+    return compareDocumentOrder(aElement, bElement);
+  });
+
+  const groups: CorrectAnswerFeedbackGroup[] = [];
+  let pending: CorrectAnswerFeedbackSegment[] = [];
+  const flush = () => {
+    if (pending.length === 0) return;
+    groups.push({
+      kind: "plain",
+      key: `plain-${groups.length}`,
+      segments: pending,
+      qtiXml,
+    });
+    pending = [];
+  };
+
+  for (const piece of pieces) {
+    if (piece.kind === "segment") {
+      pending.push(piece.segment);
+      continue;
+    }
+    flush();
+    groups.push({
+      kind: "subQuestion",
+      key: `sub-question-${subQuestions.indexOf(piece.element)}`,
+      segments: owned.get(piece.element) ?? [],
+      qtiXml: serializeXmlElement(piece.element),
+    });
+  }
+  flush();
+  return groups;
+}
+
+/**
+ * 정답 세그먼트를 소문항 경계로 묶는다.
+ * `qti-ext-sub-question`이 없으면 기존 세그먼트 한 묶음이다.
+ */
+export function buildCorrectAnswerFeedbackGroups(
+  correctAnswer: Record<string, unknown>,
+  qtiXml: string | null | undefined,
+): CorrectAnswerFeedbackGroup[] {
+  const doc = parseQtiXmlDocument(qtiXml);
+  const subQuestions = doc ? listSubQuestionElements(doc) : [];
+  if (!doc || subQuestions.length === 0) {
+    return [
+      {
+        kind: "plain",
+        key: "plain",
+        segments: buildCorrectAnswerFeedbackSegments(correctAnswer, qtiXml),
+        qtiXml: qtiXml ?? null,
+      },
+    ];
+  }
+
+  const responseGrids = Array.from(doc.querySelectorAll("div")).filter(isVcqResponseGridElement);
+  if (responseGrids.length > 0) {
+    return buildVcqSubQuestionGroups(subQuestions, responseGrids, correctAnswer);
+  }
+  return groupSegmentsBySubQuestion(
+    doc,
+    subQuestions,
+    buildCorrectAnswerFeedbackSegments(correctAnswer, qtiXml),
+    qtiXml ?? null,
+  );
+}
+
 const ROW_ID_RE = /^ROW_(\d+)$/i;
 const COL_ID_RE = /^COL_(\d+)$/i;
 

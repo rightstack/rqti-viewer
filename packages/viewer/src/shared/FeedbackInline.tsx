@@ -24,7 +24,7 @@ import type { FeedbackItem, FeedbackType, ResponseValue } from "../types";
 import {
   buildChoiceCorrectAnswerItems,
   buildChoiceIdentifierDisplayMapsFromQtiXml,
-  buildCorrectAnswerFeedbackSegments,
+  buildCorrectAnswerFeedbackGroups,
   extractMatchRowColIdentifiersFromQtiXml,
   formatCorrectAnswerValueForDisplay,
   buildOrderCorrectAnswerItems,
@@ -128,10 +128,11 @@ export const FeedbackInline = ({
     [qtiXml]
   );
 
-  const correctAnswerSegments = useMemo(
-    () => buildCorrectAnswerFeedbackSegments(safeCorrectAnswer, qtiXml),
+  const correctAnswerGroups = useMemo(
+    () => buildCorrectAnswerFeedbackGroups(safeCorrectAnswer, qtiXml),
     [qtiXml, safeCorrectAnswer]
   );
+  const hasCorrectAnswerContent = correctAnswerGroups.some((group) => group.segments.length > 0);
 
   const resolvedMatchItems = useMemo(() => {
     if (matchItems) return matchItems;
@@ -151,7 +152,7 @@ export const FeedbackInline = ({
   const hasFeedbacks = orderedFeedbacks.length > 0;
   const hasCorrectEntries = Object.keys(safeCorrectAnswer).length > 0;
   /** 정답 블록과 피드백·지문 블록이 모두 있을 때만 구간 사이 구분선 표시 */
-  const showSeparator = correctAnswerSegments.length > 0 && (hasFeedbacks || hasPassageFeedbacks);
+  const showSeparator = hasCorrectAnswerContent && (hasFeedbacks || hasPassageFeedbacks);
 
   const renderedDescription = (() => {
     if (!hasFeedbacks && !hasPassageFeedbacks) {
@@ -219,15 +220,18 @@ export const FeedbackInline = ({
       className="qti-ext-feedback-inline"
       style={inlineThemeVariables as React.CSSProperties}
     >
-      {correctAnswerSegments.length > 0 && (
+      {hasCorrectAnswerContent && (
         <div className="qti-ext-feedback-section pb-4">
           <div className="qti-ext-feedback-section-head">
             <span className="qti-ext-feedback-section-icon" aria-hidden>
               <CircleCheckBig className="qti-ext-feedback-section-icon-svg" />
             </span>
             <span className="qti-ext-feedback-section-label">정답</span>
-            <div className="qti-ext-feedback-section-answer rqti:flex-wrap">
-              {correctAnswerSegments.map((segment, index, segments) => {
+            <div className="qti-ext-feedback-section-answer qti-ext-sub-question-answers rqti:flex-wrap">
+              {correctAnswerGroups.map((group) => {
+                const scopeXml = group.qtiXml ?? qtiXml;
+                const answers = group.segments.map((segment, index, segments) => {
+                  const qtiXml = scopeXml;
                 const choiceAnswerItems =
                   segment.kind === "default"
                     ? buildChoiceCorrectAnswerItems(qtiXml, segment.key, segment.value)
@@ -392,6 +396,16 @@ export const FeedbackInline = ({
                     {index < segments.length - 1 && <span aria-hidden="true">, </span>}
                   </React.Fragment>
                 );
+                });
+                if (group.kind === "subQuestion") {
+                  return (
+                    <div key={group.key} className="qti-ext-sub-question">
+                      <div>{answers}</div>
+                    </div>
+                  );
+                }
+                if (answers.length === 0) return null;
+                return <React.Fragment key={group.key}>{answers}</React.Fragment>;
               })}
             </div>
           </div>

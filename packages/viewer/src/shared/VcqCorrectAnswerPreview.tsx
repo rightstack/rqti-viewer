@@ -1,7 +1,7 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { parseHTMLElement } from "../parser/parseHtmlElement";
 import type { ResponseValue, ResponseValueMap } from "../types/question";
-import { getVcqResponseGridElementFromQtiXml } from "../utils/choiceAnswerDisplayFromQti";
+import { getVcqAnswerLayoutElementsFromQtiXml } from "../utils/choiceAnswerDisplayFromQti";
 
 export interface VcqCorrectAnswerPreviewProps {
   qtiXml: string;
@@ -10,31 +10,43 @@ export interface VcqCorrectAnswerPreviewProps {
   baseUrl?: string;
 }
 
-/** 피드백 정답용 VCQ response 그리드 (`preview` + correctAnswers) */
+function vcqPreviewKey(element: Element, index: number): string {
+  const responseId = element
+    .querySelector("[response-identifier]")
+    ?.getAttribute("response-identifier")
+    ?.trim();
+  return responseId ? `${responseId}-${index}` : `vcq-${index}`;
+}
+
+/** 피드백 정답용 VCQ. 응답 단이 하나면 세로셈만, 둘 이상이면 단 너비를 유지한다. */
 export function VcqCorrectAnswerPreview({
   qtiXml,
   correctAnswer,
   token,
   baseUrl,
 }: VcqCorrectAnswerPreviewProps) {
-  const element = useMemo(() => getVcqResponseGridElementFromQtiXml(qtiXml), [qtiXml]);
+  const elements = useMemo(() => getVcqAnswerLayoutElementsFromQtiXml(qtiXml), [qtiXml]);
 
-  if (!element) return null;
+  if (elements.length === 0) return null;
 
   return (
     <div className="rqti:-my-1 rqti:block rqti:w-full">
-      {parseHTMLElement(
-        element,
-        {
-          mode: "preview",
-          token,
-          baseUrl,
-          itemKey: "feedback-vcq",
-          answerKeyPreview: true,
-          correctAnswers: correctAnswer as Record<string, ResponseValue>,
-        },
-        0
-      )}
+      {elements.map((element, index) => (
+        <Fragment key={vcqPreviewKey(element, index)}>
+          {parseHTMLElement(
+            element,
+            {
+              mode: "preview",
+              token,
+              baseUrl,
+              itemKey: `feedback-vcq-${index}`,
+              answerKeyPreview: true,
+              correctAnswers: correctAnswer as Record<string, ResponseValue>,
+            },
+            index
+          )}
+        </Fragment>
+      ))}
     </div>
   );
 }

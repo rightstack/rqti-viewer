@@ -11,3 +11,4 @@ export { parseHotspotInteraction } from "./hotspot/HotspotParser";
 export { parseHottextInteraction } from "./hottext/HottextParser";
 export { parseMathInputBlankInteraction } from "./math-input-blank";
 export { parseImageInputBlankInteraction } from "./image-input-blank/ImageInputBlankParser";
+export { parseClozeGroupInputInteraction } from "./cloze-group/ClozeGroupInputParser";

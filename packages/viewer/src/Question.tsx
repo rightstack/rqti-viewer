@@ -44,7 +44,7 @@ import {
 } from "./interactions/math-input-blank/utils";
 import { loadThemeFont } from "./utils/fontLoader";
 import { formatQuestionNumber } from "./utils/formatQuestionNumber";
-import { injectInlineQuestionNumber } from "./utils/injectInlineQuestionNumber";
+import { attachThemeQuestionNumber } from "./utils/injectInlineQuestionNumber";
 import {
   type CanSubmitOptions,
   canSubmitUtil,
@@ -325,8 +325,11 @@ function Question({
       ).length;
       const mathBlankCount = extractMathBlankIdsFromItemXml(data).length;
       const imageBlankCount = countImageBlankCellsInItemXml(data);
+      const groupInputCount = (
+        data.match(/custom-interaction-type-identifier="cloze-group-input"/g) ?? []
+      ).length;
       expectedResponseCount =
-        textEntryCount + mathBlankCount + imageBlankCount || undefined;
+        textEntryCount + mathBlankCount + imageBlankCount + groupInputCount || undefined;
     } else if (type === ITEM_TYPE.DDQ) {
       expectedResponseCount =
         (data.match(/<qti-inline-choice-interaction\b/g) ?? []).length ||
@@ -427,26 +430,6 @@ function Question({
       itemKey: itemKeyProp,
       onResponseChange: mode === "practice" ? handleResponseChange : undefined,
     };
-    if (showQuestionNumber && position === "rqti:inline" && questionNumberLabel) {
-      options.inlineQuestionNumberLabel = questionNumberLabel;
-      if (showFeedbackBadge) {
-        options.inlineQuestionNumberBadge = (
-          <span className="qti-ext-feedback-badge" aria-hidden>
-            {isCorrectBadge ? (
-              correctIconUrl ? (
-                <img src={correctIconUrl} alt="" className="qti-ext-feedback-badge-img" />
-              ) : (
-                <CorrectIcon />
-              )
-            ) : incorrectIconUrl ? (
-              <img src={incorrectIconUrl} alt="" className="qti-ext-feedback-badge-img" />
-            ) : (
-              <IncorrectIcon />
-            )}
-          </span>
-        );
-      }
-    }
     return options;
   }, [
     ignoreAnswerOrder,
@@ -463,13 +446,6 @@ function Question({
     internalIsSubmit,
     itemKeyProp,
     handleResponseChange,
-    showQuestionNumber,
-    position,
-    questionNumberLabel,
-    showFeedbackBadge,
-    isCorrectBadge,
-    correctIconUrl,
-    incorrectIconUrl,
   ]);
 
   const parsedContent = useMemo(
@@ -502,22 +478,29 @@ function Question({
   );
 
   const contentBlock = (() => {
-    if (
-      showQuestionNumber &&
-      position === "rqti:inline" &&
-      parsedContent &&
-      React.isValidElement(parsedContent)
-    ) {
-      const numberNode = (
+    if (!showQuestionNumber || !parsedContent || !React.isValidElement(parsedContent)) {
+      return <>{parsedContent}</>;
+    }
+    const feedbackBadge = showFeedbackBadge ? renderFeedbackBadge() : undefined;
+    const themePosition = position === "top" ? "top" : "inline";
+    const numberNode =
+      themePosition === "top" ? (
+        showFeedbackBadge ? (
+          <div key="qti-qn-region" className="qti-ext-question-number-region">
+            {feedbackBadge}
+            <QuestionNumber label={questionNumberLabel} position="top" />
+          </div>
+        ) : (
+          <QuestionNumber key="qti-qn" label={questionNumberLabel} position="top" />
+        )
+      ) : (
         <QuestionNumber
           label={questionNumberLabel}
           position="rqti:inline"
-          feedbackBadge={showFeedbackBadge ? renderFeedbackBadge() : undefined}
+          feedbackBadge={feedbackBadge}
         />
       );
-      return <>{injectInlineQuestionNumber(parsedContent, numberNode)}</>;
-    }
-    return <>{parsedContent}</>;
+    return <>{attachThemeQuestionNumber(parsedContent, numberNode, themePosition)}</>;
   })();
 
   // preview(리뷰) 모드에서 인라인 피드백은 문항 하단에 쌓이도록 세로 배치
@@ -544,17 +527,6 @@ function Question({
           stackInlineFeedback && "rqti:mx-auto rqti:w-full",
         )}
       >
-        {showQuestionNumber &&
-          position === "top" &&
-          (showFeedbackBadge ? (
-            <div className="qti-ext-question-number-region">
-              {renderFeedbackBadge()}
-              <QuestionNumber label={questionNumberLabel} position="top" />
-            </div>
-          ) : (
-            <QuestionNumber label={questionNumberLabel} position="top" />
-          ))}
-
         {contentBlock}
 
         {mode === "practice" && showSubmitButton && (

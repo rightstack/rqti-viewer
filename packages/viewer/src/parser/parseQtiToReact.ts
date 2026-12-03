@@ -3,6 +3,8 @@
  * - itemBody 파싱, TFQ는 tfqGrouping에서 처리 (div.qti-ext-prompt + choice-interaction → tfq-row)
  */
 import React from "react";
+import { hasSubQuestionSharedGapPanel } from "../interactions/gap-match/gapTextPanel";
+import { SharedGapMatchProvider } from "../interactions/gap-match/SharedGapMatchProvider";
 import type { QTIParserOptions } from "../types";
 import { buildTfqGroupedChildren } from "./tfqGrouping";
 
@@ -33,11 +35,20 @@ export function buildReactChildrenFromItemBodyNodes(
         }
         return c;
       });
+      const questionChildren = hasSubQuestionSharedGapPanel(sole)
+        ? [
+            React.createElement(
+              SharedGapMatchProvider,
+              { key: "shared-gap-match-bank", root: sole, options },
+              ...withKeys
+            ),
+          ]
+        : withKeys;
       children = [
         React.createElement(
           "div",
           { key: "qti-ext-question", className: cls.trim() || undefined },
-          ...withKeys
+          ...questionChildren
         ),
       ];
     }

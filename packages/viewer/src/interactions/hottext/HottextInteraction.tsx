@@ -96,6 +96,11 @@ function renderText(text: string, keyPrefix: string): ReactNode[] {
   });
 }
 
+function isQuestionIdScope(element: Element): boolean {
+  const className = element.getAttribute("class") ?? "";
+  return className.split(/\s+/).some((token) => token.startsWith("qti-ext-question-id-"));
+}
+
 function renderHottextNodes(
   nodes: NodeListOf<ChildNode> | readonly ChildNode[],
   parentTag: string | undefined,
@@ -119,6 +124,11 @@ function renderHottextNodes(
     const element = node as Element;
     const tagName = element.tagName.toLowerCase();
     if (tagName === "qti-prompt") return;
+
+    if (tagName === "div" && isQuestionIdScope(element)) {
+      rendered.push(...renderHottextNodes(element.childNodes, parentTag, context, key));
+      return;
+    }
 
     if (tagName === "qti-hottext-interaction") {
       rendered.push(

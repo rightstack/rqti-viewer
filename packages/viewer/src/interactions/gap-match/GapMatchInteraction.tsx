@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { extractListStyleType } from "../../parser/listGrouping";
 import { isFormattingWhitespace, parseHTMLElement } from "../../parser/parseHtmlElement";
 import { parseTextWithLaTeX } from "../../parser/parseLatexToReact";
@@ -17,6 +17,7 @@ import { Gap } from "./components/Gap";
 import { GapChoice } from "./components/GapChoice";
 import { extractGapChoiceLabelType, gapChoiceLabel } from "./gapChoiceLabel";
 import { renderGapChoiceContent } from "./renderGapChoiceContent";
+import { useSharedGapMatchBank } from "./sharedGapMatchBankContext";
 
 interface GapMatchInteractionProps {
   element: Element;
@@ -140,6 +141,8 @@ export const GapMatchInteraction: React.FC<GapMatchInteractionProps> = ({
     () => Array.from(element.querySelectorAll(".qti-ext-gap-text-panel")).filter(isGapTextPanel),
     [element]
   );
+  const sharedBank = useSharedGapMatchBank();
+  const usesSharedBank = sharedBank !== null && gapTextPanels.length === 0;
   const panelCount = gapTextPanels.length;
   const firstGapTextPanel = gapTextPanels[0];
 
@@ -276,10 +279,39 @@ export const GapMatchInteraction: React.FC<GapMatchInteractionProps> = ({
     [options, responseIdentifier]
   );
 
+  const publishSelections = sharedBank?.publishSelections;
+  const subscribeSelections = sharedBank?.subscribeSelections;
+  useLayoutEffect(() => {
+    if (!usesSharedBank || !publishSelections) return;
+    publishSelections(responseIdentifier, gapSelections);
+  }, [usesSharedBank, publishSelections, responseIdentifier, gapSelections]);
+
+  useEffect(() => {
+    if (!usesSharedBank || !subscribeSelections) return;
+    return subscribeSelections(responseIdentifier, (selections) => {
+      setGapSelections((prev) => (sameGapSelections(prev, selections) ? prev : selections));
+      setIsSubmit(false);
+      notifyResponseChange(selections);
+    });
+  }, [usesSharedBank, subscribeSelections, responseIdentifier, notifyResponseChange]);
+
   // choice를 gap에 배치 (drag/click 공통). match-max를 고려해 재사용/이동을 처리한다.
   const assignChoiceToGap = useCallback(
     (targetGapId: string, choiceId: string, sourceGapId?: string) => {
       if (isSubmit || isPreview) return;
+
+      if (usesSharedBank && sharedBank) {
+        const placed = sharedBank.assignSharedChoice(
+          responseIdentifier,
+          targetGapId,
+          choiceId,
+          matchMaxMap[choiceId] ?? 1,
+          sourceGapId
+        );
+        if (!placed) return;
+        sharedBank.setArmedChoiceId(null);
+        return;
+      }
 
       const newSelections = { ...gapSelections };
       // gap → gap 이동 시 원래 gap 비우기
@@ -309,7 +341,16 @@ export const GapMatchInteraction: React.FC<GapMatchInteractionProps> = ({
       setArmedChoiceId(null);
       notifyResponseChange(newSelections);
     },
-    [gapSelections, isSubmit, isPreview, matchMaxMap, notifyResponseChange]
+    [
+      gapSelections,
+      isSubmit,
+      isPreview,
+      matchMaxMap,
+      notifyResponseChange,
+      responseIdentifier,
+      usesSharedBank,
+      sharedBank,
+    ]
   );
 
   // gap 비우기 헬퍼
@@ -317,13 +358,17 @@ export const GapMatchInteraction: React.FC<GapMatchInteractionProps> = ({
     (gapId: string) => {
       if (isSubmit || isPreview) return;
       if (!gapSelections[gapId]) return;
+      if (usesSharedBank && sharedBank) {
+        sharedBank.clearSharedGap(responseIdentifier, gapId);
+        return;
+      }
       const newSelections = { ...gapSelections };
       delete newSelections[gapId];
       setGapSelections(newSelections);
       setIsSubmit(false);
       notifyResponseChange(newSelections);
     },
-    [gapSelections, isSubmit, isPreview, notifyResponseChange]
+    [gapSelections, isSubmit, isPreview, notifyResponseChange, responseIdentifier, usesSharedBank, sharedBank]
   );
 
   // ── drag 모드 핸들러 ──
@@ -417,13 +462,14 @@ export const GapMatchInteraction: React.FC<GapMatchInteractionProps> = ({
   const handleGapActivate = useCallback(
     (gapId: string) => {
       if (isSubmit || isPreview) return;
-      if (armedChoiceId) {
-        assignChoiceToGap(gapId, armedChoiceId);
+      const armed = usesSharedBank ? sharedBank?.armedChoiceId : armedChoiceId;
+      if (armed) {
+        assignChoiceToGap(gapId, armed);
         return;
       }
       clearGap(gapId);
     },
-    [isSubmit, isPreview, armedChoiceId, assignChoiceToGap, clearGap]
+    [isSubmit, isPreview, usesSharedBank, sharedBank, armedChoiceId, assignChoiceToGap, clearGap]
   );
 
   // drag 모드: 채워진 gap 클릭 → 비우기
@@ -634,6 +680,7 @@ export const GapMatchInteraction: React.FC<GapMatchInteractionProps> = ({
   );
 
   const handleInteractionKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (usesSharedBank) return;
     if (mode !== "click" || isPreview || isSubmit || e.key !== "Escape" || !armedChoiceId) return;
     e.preventDefault();
     setArmedChoiceId(null);
@@ -645,9 +692,9 @@ export const GapMatchInteraction: React.FC<GapMatchInteractionProps> = ({
       className={`qti-ext-gap-match qti-ext-gap-match-${mode}`}
       onKeyDown={handleInteractionKeyDown}
     >
-      {panelCount === 0 && choicesPosition === "top" && choicesGroup}
+      {panelCount === 0 && !usesSharedBank && choicesPosition === "top" && choicesGroup}
       {bodyContent}
-      {panelCount === 0 && choicesPosition === "bottom" && choicesGroup}
+      {panelCount === 0 && !usesSharedBank && choicesPosition === "bottom" && choicesGroup}
     </div>
   );
 };
