@@ -10,6 +10,7 @@ import type {
   ResponseValueMap,
 } from "../../types";
 import { isMathLatexAnswer, isMathResponseId, resolveMathKeyboardLevel } from "../../utils";
+import { stripOuterMathDelimiters } from "../../utils/latex";
 import { getClozeFeedback } from "./clozeFeedback";
 import { TextEntryInput } from "./components";
 import {
@@ -75,6 +76,7 @@ export const TextEntryInteraction: React.FC<TextEntryInteractionProps> = ({
   const isPreview = options.mode === "preview";
   const isThumbnail = options.mode === "thumbnail";
   const mathKeyboardLevel = resolveMathKeyboardLevel(element);
+  const isMathField = element.getAttribute("data-is-math") === "true";
   const isReadOnly = isPreview || isThumbnail;
 
   const initialValue = useMemo(
@@ -183,21 +185,22 @@ export const TextEntryInteraction: React.FC<TextEntryInteractionProps> = ({
     );
   }
 
-  const content =
-    (isPreview || options.isSubmit || isThumbnail) &&
+  const showRenderedMath =
     value.trim() !== "" &&
-    (isMathLatexAnswer(value) || isMathResponseId(responseIdentifier)) ? (
-      <span className="qti-ext-mathfield">
-        {renderLaTeX(value, `text-entry-${responseIdentifier}`, false)}
-      </span>
-    ) : undefined;
+    (isPreview || options.isSubmit || isThumbnail || (isMathField && isMathLatexAnswer(value))) &&
+    (isMathField || isMathLatexAnswer(value) || isMathResponseId(responseIdentifier));
+  const content = showRenderedMath ? (
+    <span className="qti-ext-mathfield">
+      {renderLaTeX(value, `text-entry-${responseIdentifier}`, false)}
+    </span>
+  ) : undefined;
 
   return (
     <TextEntryInput
       key={`input-${responseIdentifier}-${index}`}
       inputId={responseIdentifier}
       index={index}
-      value={value}
+      value={isMathField && !showRenderedMath ? stripOuterMathDelimiters(value) : value}
       content={content}
       isSubmit={showBlankFeedback && options.isSubmit}
       isPreview={isReadOnly}

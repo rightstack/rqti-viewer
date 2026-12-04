@@ -3,8 +3,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { stripOuterMathDelimiters } from "../../utils/latex";
 import { cn } from "../../lib/utils";
 import { MathKeyboard } from "../../math-keyboard";
+import { renderLaTeX } from "../../parser";
 import type { QTIParserOptions } from "../../types";
-import { resolveMathKeyboardLevel } from "../../utils";
+import { isMathLatexAnswer, resolveMathKeyboardLevel } from "../../utils";
 import { TextEntryInput } from "../text-entry/components";
 import { resolveTextEntryMaxLength } from "../text-entry/utils";
 import { getClozeGroupFieldFeedback } from "./clozeGroupFeedback";
@@ -30,7 +31,8 @@ export function ClozeGroupInput({
   const initialCount = clozeGroupInitialCount(element);
   const showFixedBlanks = clozeGroupShowsAnswerBlanks(element);
   const maxLength = resolveTextEntryMaxLength(clozeGroupExpectedLength(element));
-  // text-entry와 같다. 학교급 level이 있을 때만 수식 칸이다.
+  // data-is-math는 수식 렌더. 키패드는 학교급 level이 있을 때만.
+  const isMath = element.getAttribute("data-is-math") === "true";
   const mathLevel = resolveMathKeyboardLevel(element);
   const isReadOnly = options.mode === "preview" || options.mode === "thumbnail";
   const [fields, setFields] = useState<ClozeGroupField[]>(() =>
@@ -81,6 +83,11 @@ export function ClozeGroupInput({
               <Trash2 />
             </button>
           ) : null;
+        const renderMath =
+          !mathLevel &&
+          isMath &&
+          field.value.trim() !== "" &&
+          (isReadOnly || showFieldFeedback || isMathLatexAnswer(field.value));
         return (
           <span className="qti-ext-cloze-group-field" key={field.key}>
             {mathLevel ? (
@@ -110,7 +117,18 @@ export function ClozeGroupInput({
               <TextEntryInput
                 inputId={responseIdentifier}
                 index={index}
-                value={field.value}
+                value={isMath ? stripOuterMathDelimiters(field.value) : field.value}
+                content={
+                  renderMath ? (
+                    <span className="qti-ext-mathfield">
+                      {renderLaTeX(
+                        field.value,
+                        `cloze-group-${responseIdentifier}-${index}`,
+                        false
+                      )}
+                    </span>
+                  ) : undefined
+                }
                 isSubmit={showFieldFeedback}
                 isPreview={isReadOnly}
                 isCorrect={fieldFeedback[index]}
