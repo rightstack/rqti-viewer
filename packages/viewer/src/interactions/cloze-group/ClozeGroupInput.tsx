@@ -30,9 +30,8 @@ export function ClozeGroupInput({
   const initialCount = clozeGroupInitialCount(element);
   const showFixedBlanks = clozeGroupShowsAnswerBlanks(element);
   const maxLength = resolveTextEntryMaxLength(clozeGroupExpectedLength(element));
-  // text-entry와 같다. data-is-math면 수식 칸, 아니면 글자 칸.
+  // text-entry와 같다. 학교급 level이 있을 때만 수식 칸이다.
   const mathLevel = resolveMathKeyboardLevel(element);
-  const isMath = element.getAttribute("data-is-math") === "true";
   const isReadOnly = options.mode === "preview" || options.mode === "thumbnail";
   const [fields, setFields] = useState<ClozeGroupField[]>(() =>
     readClozeGroupValues(options.responses, responseIdentifier, initialCount, showFixedBlanks).map(
@@ -84,7 +83,7 @@ export function ClozeGroupInput({
           ) : null;
         return (
           <span className="qti-ext-cloze-group-field" key={field.key}>
-            {isMath ? (
+            {mathLevel ? (
               <span
                 className={cn(
                   "qti-ext-text-entry",
@@ -99,7 +98,7 @@ export function ClozeGroupInput({
                   value={isReadOnly ? stripOuterMathDelimiters(field.value) : field.value}
                   onChange={(latex) => updateAt(field.key, latex)}
                   readOnly={isReadOnly}
-                  level={mathLevel ?? "middle"}
+                  level={mathLevel}
                   historyScope={`${options.itemKey ?? responseIdentifier}-${index}`}
                   isCorrect={fieldFeedback[index]}
                   isSubmit={showFieldFeedback}
