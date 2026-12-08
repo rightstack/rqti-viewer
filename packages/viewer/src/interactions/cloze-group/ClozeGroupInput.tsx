@@ -7,7 +7,7 @@ import { renderLaTeX } from "../../parser";
 import type { QTIParserOptions } from "../../types";
 import { isMathLatexAnswer, resolveMathKeyboardLevel } from "../../utils";
 import { TextEntryInput } from "../text-entry/components";
-import { resolveTextEntryMaxLength } from "../text-entry/utils";
+import { isFractionPartId, resolveTextEntryMaxLength } from "../text-entry/utils";
 import { getClozeGroupFieldFeedback } from "./clozeGroupFeedback";
 import {
   CLOZE_GROUP_MAX_FIELDS,
@@ -136,6 +136,8 @@ export function ClozeGroupInput({
                 layout="inline"
                 maxLength={maxLength}
                 variant="cloze"
+                isMath={isMath && !isFractionPartId(responseIdentifier)}
+                centerValue={isReadOnly}
                 ariaLabel={`입력 ${index + 1}`}
                 overlay={deleteButton}
               />

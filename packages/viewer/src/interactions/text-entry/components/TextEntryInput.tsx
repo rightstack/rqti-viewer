@@ -28,6 +28,10 @@ interface TextEntryInputProps {
   measureValue?: string;
   /** 칸 크기를 바꾸지 않는 겹침 요소. 빈칸 그룹형의 삭제 버튼이 쓴다. */
   overlay?: ReactNode;
+  /** data-is-math 이고 키패드가 없는 빈칸. 일반 빈칸과 같은 최소 너비를 유지한다. */
+  isMath?: boolean;
+  /** preview·thumbnail. 값이 있는 칸만 가운데에 둔다. */
+  centerValue?: boolean;
 }
 
 export const TextEntryInput = ({
@@ -48,6 +52,8 @@ export const TextEntryInput = ({
   variant = "default",
   measureValue = "",
   overlay,
+  isMath = false,
+  centerValue = false,
 }: TextEntryInputProps) => {
   const isFraction = isFractionPartId(inputId);
   const sizeText = value === "" ? measureValue.replace(NEWLINE_RE, "") : "";
@@ -66,7 +72,9 @@ export const TextEntryInput = ({
     layout === "inline" ? "qti-text-entry--inline" : "qti-text-entry--block",
     variant === "cloze" && "qti-ext-text-entry-cloze",
     variant === "srq" && "qti-ext-text-entry-srq",
+    isMath && !isFraction && "qti-ext-text-entry-math-text",
     showSizer && "qti-ext-text-entry--measured",
+    centerValue && "qti-ext-text-entry--static",
     isPreview && "rqti:pointer-events-none"
   );
   const showClozeFeedback =

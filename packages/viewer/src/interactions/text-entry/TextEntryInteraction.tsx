@@ -213,6 +213,8 @@ export const TextEntryInteraction: React.FC<TextEntryInteractionProps> = ({
       measureValue={measureValue}
       ariaLabel={`${responseIdentifier} 입력`}
       variant={isSRQ ? "srq" : isCLOZE ? "cloze" : "default"}
+      isMath={isMathField && !isFractionPartId(responseIdentifier)}
+      centerValue={isPreview || isThumbnail}
     />
   );
 };

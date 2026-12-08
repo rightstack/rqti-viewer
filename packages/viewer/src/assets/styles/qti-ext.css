@@ -1415,9 +1415,9 @@ span.qti-ext-question-number {
   vertical-align: middle;
 }
 
-.qti-ext-text-entry.qti-text-entry--inline.qti-ext-text-entry-math {
+/* .qti-ext-text-entry.qti-text-entry--inline.qti-ext-text-entry-math {
   min-width: 0;
-}
+} */
 
 .qti-ext-text-entry-srq.qti-ext-text-entry-math {
   display: block;
@@ -1528,13 +1528,17 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   --qti-text-entry-pad-x: 1.5rem;
 }
 
-.qti-ext-text-entry-input-math {
+.qti-ext-text-entry .qti-ext-text-entry-input-math {
+  display: flex;
   overflow: visible;
+
+  justify-content: center;
+  align-items: center;
 }
 
-.qti-ext-text-entry-input.qti-ext-text-entry-input-math {
+/* .qti-ext-text-entry-input.qti-ext-text-entry-input-math {
   padding-block: 0.25em;
-}
+} */
 
 .qti-ext-text-entry-content {
   display: block;
@@ -1852,8 +1856,22 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   background-color: var(--qti-option-bg-selected);
 }
 
-/* 값이 들어간 단답·빈칸만 칸 가운데. 빈 칸은 inherit. */
+/* 입력 칸은 왼쪽부터 쓴다. 오른쪽 정렬 문단의 text-align이 상속되면 커서가 오른쪽에 생긴다. */
+.qti-ext-text-entry textarea.qti-text-entry__field,
+.qti-ext-text-entry textarea.qti-text-entry__field:placeholder-shown,
+.qti-ext-text-entry
+  textarea.qti-text-entry__field.qti-ext-text-entry-input-focus {
+  text-align: left;
+}
+
+/* 렌더된 정답만 칸 가운데. 입력 중인 textarea에는 적용하지 않는다. */
 .qti-ext-text-entry .qti-ext-text-entry-input-focus {
+  text-align: center;
+}
+
+/* 값이 있는 칸의 가운데 정렬은 preview·thumbnail만. 응시 중 입력은 왼쪽을 유지한다. */
+.qti-ext-text-entry--static
+  textarea.qti-text-entry__field.qti-ext-text-entry-input-focus {
   text-align: center;
 }
 
@@ -4599,9 +4617,55 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   @apply rqti:space-y-0 rqti:p-0;
 }
 
-.qti-ext-column .qti-text-entry--inline {
-  min-width: 0;
+/* 단 안에서도 빈칸 최소 너비와 좌우 여백을 유지한다. 컨트롤 100%가 단을 채우지 않게 한다. */
+.qti-ext-column
+  .qti-text-entry--inline:not(
+    .qti-ext-text-entry-math,
+    .qti-ext-text-entry--measured
+  ) {
+  width: max-content;
+  min-width: var(--qti-text-entry-min-box);
   max-width: 100%;
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+.qti-ext-column
+  .qti-text-entry--inline:not(
+    .qti-ext-text-entry-math,
+    .qti-ext-text-entry--measured
+  )
+  > .qti-text-entry__control {
+  width: max-content;
+  min-width: var(--qti-text-entry-min-box);
+  max-width: 100%;
+}
+
+.qti-ext-column
+  .qti-text-entry--inline:not(
+    .qti-ext-text-entry-math,
+    .qti-ext-text-entry--measured
+  )
+  > .qti-text-entry__control
+  > .qti-ext-text-entry-input {
+  flex: 1 1 auto;
+
+  width: auto;
+  min-width: 100%;
+}
+
+.qti-ext-column .qti-ext-fraction .qti-text-entry.qti-text-entry--inline {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+}
+
+/* 표 안 그룹 빈칸의 셀 너비 비율이 쉼표를 칸 밖으로 밀어 간격을 줄인다. 최소 너비는 바꾸지 않는다. */
+.qti-ext-table
+  .qti-ext-cloze-group-field
+  > .qti-ext-text-entry.qti-text-entry--inline {
+  width: max-content;
+  min-width: auto;
+  max-width: none;
 }
 
 /* ========================================================================
