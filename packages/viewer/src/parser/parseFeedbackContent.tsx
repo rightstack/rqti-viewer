@@ -5,6 +5,7 @@
 import React from "react";
 import type { QTIParserOptions } from "../types";
 import { groupListItems } from "./listGrouping";
+import { withParagraphGroupScope } from "./paragraphGroupScope";
 import { parseHTMLElement } from "./parseHtmlElement";
 import { parseTextWithLaTeX } from "./parseLatexToReact";
 
@@ -68,6 +69,8 @@ export function parseFeedbackContentToReact(
 
   const grouped = groupListItems(nodes as Array<React.ReactElement | string>);
   if (grouped.length === 0) return null;
-  if (grouped.length === 1) return grouped[0];
-  return React.createElement(React.Fragment, {}, ...grouped);
+  return withParagraphGroupScope(
+    wrapper,
+    grouped.length === 1 ? grouped[0] : React.createElement(React.Fragment, {}, ...grouped)
+  );
 }

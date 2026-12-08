@@ -8580,3 +8580,127 @@ p:has(.qti-ext-image-input-blank) {
   width: 1em;
   height: 1em;
 }
+
+/* ========================================
+   문단 묶음 — 뷰어 전용
+   ======================================== */
+
+.qti-ext-pg-scope {
+  position: relative;
+
+  min-width: 0;
+}
+
+.qti-ext-pg-flow {
+  display: contents;
+}
+
+.qti-ext-pg-flow::before,
+.qti-ext-pg-flow::after {
+  content: "";
+
+  height: var(--qti-pg-flow-height, 0);
+
+  pointer-events: none;
+}
+
+.qti-ext-pg-flow::before {
+  float: left;
+
+  width: var(--qti-pg-flow-left-width, 0);
+
+  shape-outside: var(--qti-pg-flow-left-shape, inset(0));
+}
+
+.qti-ext-pg-flow::after {
+  float: right;
+
+  width: var(--qti-pg-flow-right-width, 0);
+
+  shape-outside: var(--qti-pg-flow-right-shape, inset(0));
+}
+
+.qti-ext-pg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  color: var(--qti-option-border-selected, #2563eb);
+
+  pointer-events: none;
+  user-select: none;
+}
+
+.qti-ext-pg-bracket {
+  position: absolute;
+
+  width: 0;
+
+  line-height: 1.4;
+}
+
+.qti-ext-pg-symbol {
+  position: absolute;
+  top: 0;
+
+  display: block;
+  overflow: visible;
+}
+
+.qti-ext-pg-label {
+  position: absolute;
+  top: 50%;
+
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+
+  transform: translateY(-50%);
+}
+
+.qti-ext-pg-ruler {
+  position: absolute;
+
+  visibility: hidden;
+
+  white-space: nowrap;
+
+  pointer-events: none;
+}
+
+.qti-ext-pg-description {
+  position: absolute;
+
+  overflow: hidden;
+
+  width: 1px;
+  height: 1px;
+
+  white-space: nowrap;
+
+  clip-path: inset(50%);
+}
+
+.qti-ext-pg-scope [data-mqti-group-reserved] {
+  box-sizing: border-box;
+}
+
+.qti-ext-pg-scope [data-mqti-group-kind="text"]:empty {
+  display: inline-block;
+
+  height: 1em;
+
+  vertical-align: baseline;
+}
+
+.qti-ext-pg-scope [data-mqti-group-kind="block"] {
+  display: flow-root;
+
+  min-width: 0;
+}
+
+/* 묶인 표의 가용 폭만 제한하고 셀·테두리·레이아웃은 기존 표 스타일을 따른다. */
+.qti-ext-pg-scope [data-mqti-group-kind="block"] > .qti-ext-table,
+.qti-ext-pg-scope [data-mqti-group-kind="block"] > .qti-ext-table-scroll {
+  max-width: 100%;
+}

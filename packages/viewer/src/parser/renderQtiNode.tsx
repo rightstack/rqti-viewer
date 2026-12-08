@@ -5,6 +5,12 @@ import type { QTIParserOptions } from "../types";
 import { parseTextIndent } from "../themes/utils";
 import { resolveMediaUrl } from "../utils/urlUtils";
 import { buildImageStyle, buildInlineImageStyle, getQtiInlineImageHeight } from "./imageUtils";
+import { getParagraphGroupColumnStyle } from "../paragraph-group/paragraphGroupColumnStyle";
+import {
+  collectParagraphGroupDomProps,
+  hasParagraphGroupDomTextFlow,
+  hasParagraphGroupText,
+} from "../paragraph-group/paragraphGroupDom";
 import { parseHTMLElement } from "./parseHtmlElement";
 import { parseTextWithLaTeX, renderLaTeX } from "./parseLatexToReact";
 
@@ -167,6 +173,7 @@ export function renderQtiNode(node: ChildNode, options?: QTIParserOptions): Reac
     if (className) props.className = className;
     // const hasMedia = hasMediaDescendants(el);
     for (const attr of Array.from(el.attributes)) {
+      if (attr.name.startsWith("data-mqti-group-")) continue;
       if (attr.name === "class") continue;
       if (attr.name === "style") {
         props.style = parseCssString(attr.value);
@@ -184,7 +191,12 @@ export function renderQtiNode(node: ChildNode, options?: QTIParserOptions): Reac
       if (Object.keys(style).length > 0) {
         props.style = { ...(props.style as React.CSSProperties | undefined), ...style };
       }
+      if (hasParagraphGroupText(el))
+        props.style = { ...(props.style as React.CSSProperties), whiteSpace: "pre-wrap" };
     }
+    Object.assign(props, collectParagraphGroupDomProps(el));
+    const columnStyle = getParagraphGroupColumnStyle(el);
+    if (columnStyle) props.style = { ...(props.style as React.CSSProperties), ...columnStyle };
 
     const childNodes = Array.from(el.childNodes).filter((child) => !isIgnorableText(child));
 
@@ -199,7 +211,18 @@ export function renderQtiNode(node: ChildNode, options?: QTIParserOptions): Reac
     const renderedChildren =
       className.includes("qti-ext-blank-content") && !el.textContent?.trim() ? "\u00A0" : childEls;
 
-    return React.createElement(tagName, props, renderedChildren);
+    return React.createElement(
+      tagName,
+      props,
+      tagName === "p" && hasParagraphGroupDomTextFlow(el) ? (
+        <>
+          <span className="qti-ext-pg-flow" aria-hidden="true" />
+          {renderedChildren}
+        </>
+      ) : (
+        renderedChildren
+      )
+    );
   }
 
   return null;

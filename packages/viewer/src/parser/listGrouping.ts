@@ -61,6 +61,7 @@ function buildList(
   const buildListItemContent = (itemProps: {
     children?: React.ReactNode;
     className?: string;
+    "data-mqti-group-paragraph"?: string;
   }): React.ReactNode => {
     const className = itemProps.className ?? "";
     const style = parseTextIndent(className).style;
@@ -76,6 +77,20 @@ function buildList(
       } else {
         style.marginLeft = `${contentMarginLeft}em`;
       }
+    }
+
+    if (itemProps["data-mqti-group-paragraph"] !== undefined) {
+      // 묶음의 문단 경계·실제 LF를 목록 변환 후에도 측정할 수 있도록 보존한다.
+      return React.createElement(
+        "p",
+        {
+          className:
+            className.replace(/\bqti-list-style-type-[a-z-]+|\bqti-text-indent-\d+\b/g, "").trim() ||
+            undefined,
+          style: { ...style, marginTop: 0, marginBottom: 0, whiteSpace: "pre-wrap" },
+        },
+        itemProps.children
+      );
     }
 
     if (Object.keys(style).length === 0) {

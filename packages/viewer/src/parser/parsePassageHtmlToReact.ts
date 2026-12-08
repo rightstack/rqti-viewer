@@ -4,6 +4,7 @@
  */
 import React from "react";
 import type { QuestionMode, Theme } from "../types";
+import { withParagraphGroupScope } from "./paragraphGroupScope";
 import { buildReactChildrenFromItemBodyNodes } from "./parseQtiToReact";
 
 export interface PassageParseOptions {
@@ -42,7 +43,10 @@ export const parsePassageHtmlToReact = (
           options,
         );
         if (processed.length === 0) return null;
-        return React.createElement(React.Fragment, null, ...processed);
+        return withParagraphGroupScope(
+          itemBody,
+          React.createElement(React.Fragment, null, ...processed)
+        );
       }
     }
   }
@@ -68,5 +72,5 @@ export const parsePassageHtmlToReact = (
     options,
   );
   if (processed.length === 0) return null;
-  return React.createElement(React.Fragment, null, ...processed);
+  return withParagraphGroupScope(body, React.createElement(React.Fragment, null, ...processed));
 };

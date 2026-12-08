@@ -6,6 +6,7 @@ import React from "react";
 import { hasSubQuestionSharedGapPanel } from "../interactions/gap-match/gapTextPanel";
 import { SharedGapMatchProvider } from "../interactions/gap-match/SharedGapMatchProvider";
 import type { QTIParserOptions } from "../types";
+import { withParagraphGroupScope } from "./paragraphGroupScope";
 import { buildTfqGroupedChildren } from "./tfqGrouping";
 
 /**
@@ -101,5 +102,8 @@ export const parseQTIToReact = (
   if (!hasSingleQtiExtQuestionWrapper(processedChildren)) {
     itemBodyProps.className = "qti-ext-question";
   }
-  return React.createElement("div", itemBodyProps, processedChildren);
+  return withParagraphGroupScope(
+    itemBody,
+    React.createElement("div", itemBodyProps, processedChildren)
+  );
 };

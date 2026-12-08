@@ -39,6 +39,19 @@ function measureInputWidth(cell: HTMLTableCellElement, view: Window) {
       : input.offsetWidth;
     width = Math.max(width, minimum + horizontalSpacing(style, ["margin-left", "margin-right"]));
   }
+  // 세로셈과 조판 수식은 줄바꿈되지 않는다. 가운데 정렬된 세로셈의 병합 수식이
+  // 자신의 박스 밖으로 그려지는 폭도 양쪽에 확보해 인접 셀 침범을 막는다.
+  for (const content of cell.querySelectorAll<HTMLElement>(".qti-ext-vcq-grid, mjx-container")) {
+    if (
+      content.closest("td") !== cell ||
+      content.parentElement?.closest(`.qti-ext-vcq-grid, ${INPUT_GROUP}`)
+    )
+      continue;
+    const contentStyle = view.getComputedStyle(content);
+    if (contentStyle.display === "none" || !content.offsetWidth) continue;
+    const overflow = Math.max(0, content.scrollWidth - content.offsetWidth);
+    width = Math.max(width, content.offsetWidth + overflow * 2);
+  }
   if (!width) return 0;
   return Math.ceil(
     width +
@@ -51,7 +64,7 @@ function measureInputWidth(cell: HTMLTableCellElement, view: Window) {
   );
 }
 
-/** 저장 너비 아래에서만 배분하며, 입력칸 최소 폭 때문에 필요한 스크롤은 유지한다. */
+/** 저장 너비 아래에서만 배분하며, 입력칸·수식 최소 폭에 필요한 스크롤은 유지한다. */
 export function getTableViewportColumns(
   table: TableElementType,
   element: HTMLTableElement,

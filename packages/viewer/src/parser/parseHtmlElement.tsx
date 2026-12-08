@@ -22,6 +22,11 @@ import {
 import { alignMergedColumnContent } from "../interactions/math-input-blank/vcqMergedAlign";
 import { parseTextIndent } from "../themes/utils";
 import type { QTIParserOptions } from "../types";
+import {
+  collectParagraphGroupDomProps,
+  hasParagraphGroupDomTextFlow,
+  hasParagraphGroupText,
+} from "../paragraph-group/paragraphGroupDom";
 import { appendMediaToken, resolveMediaUrl } from "../utils/urlUtils";
 import { isInteraction } from "./constants";
 import { buildImageStyle, buildInlineImageStyle, getQtiInlineImageHeight } from "./imageUtils";
@@ -207,7 +212,13 @@ export const parseHTMLElement = (
       const text = child.textContent;
       if (text === null || text === undefined) return;
       if (dropLayoutWhitespace && text.trim() === "") return;
-      if (isFormattingWhitespace(text)) return;
+      // XML 들여쓰기/줄바꿈으로 생긴 포맷팅 전용 공백은 제외 (pre-line 빈 줄 방지)
+      // 묶인 문단의 LF는 단위 경계이므로 유지한다.
+      if (
+        isFormattingWhitespace(text) &&
+        !(element.closest("p") && hasParagraphGroupText(element.closest("p")!))
+      )
+        return;
       const parsedText = parseTextWithLaTeX(text, `text-${index}-${idx}`);
       children.push(...parsedText);
       return;
@@ -443,7 +454,13 @@ export const parseHTMLElement = (
       }
 
       return (
-        <div key={`div-${index}`} className={gridClassName} style={vcq.style} {...vcq.dataAttrs}>
+        <div
+          key={`div-${index}`}
+          className={gridClassName}
+          style={vcq.style}
+          {...vcq.dataAttrs}
+          {...collectParagraphGroupDomProps(element)}
+        >
           {groupedChildren}
         </div>
       );
@@ -484,6 +501,7 @@ export const parseHTMLElement = (
           className={className}
           style={vcq.style}
           {...vcq.dataAttrs}
+          {...collectParagraphGroupDomProps(element)}
           data-qti-show-border={
             className.split(/\s+/).includes("qti-ext-table-blank")
               ? (element.getAttribute("data-qti-show-border") ?? undefined)
@@ -547,9 +565,16 @@ export const parseHTMLElement = (
         <p
           key={`p-${index}`}
           className={finalPClassName}
-          style={textIndent.style}
+          style={{
+            ...textIndent.style,
+            ...(hasParagraphGroupText(element) ? { whiteSpace: "pre-wrap" } : {}),
+          }}
           data-list-start={dataListStart ?? undefined}
+          data-mqti-group-paragraph={hasParagraphGroupText(element) ? "" : undefined}
         >
+          {hasParagraphGroupDomTextFlow(element) && (
+            <span className="qti-ext-pg-flow" aria-hidden="true" />
+          )}
           {processedChildren.length === 0 ? "\u00A0" : processedChildren}
         </p>
       );

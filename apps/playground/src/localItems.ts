@@ -3,6 +3,10 @@ import {
   type QuestionItem,
   type SampleItem,
 } from "@rightstack/rqti-viewer";
+import {
+  PARAGRAPH_GROUP_ITEMS,
+  PARAGRAPH_GROUP_SAMPLE_ITEMS,
+} from "./paragraphGroupItems";
 import { VCQ_COLUMN_TEST_XML } from "./vcqColumnTestXml";
 import { VCQ_MULTIPLY_COLUMN_XML } from "./vcqMultiplyColumnXml";
 
@@ -587,6 +591,7 @@ const HTQ_SHAPE_XML = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-item>`;
 
 export const LOCAL_ITEMS: Record<string, QuestionItem> = {
+  ...PARAGRAPH_GROUP_ITEMS,
   "hsq-local": {
     id: -20,
     qtiIdentifier: "hsq-local",
@@ -1007,6 +1012,7 @@ export const LOCAL_ITEMS: Record<string, QuestionItem> = {
 };
 
 export const LOCAL_SAMPLE_ITEMS: SampleItem[] = [
+  ...PARAGRAPH_GROUP_SAMPLE_ITEMS,
   {
     type: ITEM_TYPE.HSQ,
     label: "핫스팟 (HSQ)",
