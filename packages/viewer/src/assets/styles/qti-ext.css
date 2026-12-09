@@ -1415,9 +1415,9 @@ span.qti-ext-question-number {
   vertical-align: middle;
 }
 
-/* .qti-ext-text-entry.qti-text-entry--inline.qti-ext-text-entry-math {
+.qti-ext-text-entry.qti-text-entry--inline.qti-ext-text-entry-math {
   min-width: 0;
-} */
+}
 
 .qti-ext-text-entry-srq.qti-ext-text-entry-math {
   display: block;
@@ -1608,8 +1608,9 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 }
 
 .qti-ext-fraction .qti-text-entry__control {
-  width: max-content;
-  max-width: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .qti-text-entry__field {
@@ -1948,15 +1949,34 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
            ======================================== */
 
 .qti-ext-fraction {
+  /* 비어 있는 본문 분수 1글자 칸. 일반 빈칸 최소 너비(3em)와 다르다. */
+  --qti-fraction-min-input: calc(1ch + 1.5rem + 2 * var(--qti-option-border-width, 1px));
+
+  /* mx-1 여백까지 포함해 단 너비를 넘지 않는다. */
+  max-width: calc(100% - 0.5rem);
+
   @apply rqti:relative rqti:mx-1 rqti:inline-block rqti:align-middle;
 }
 
 .qti-ext-fraction .qti-ext-fraction-inner {
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+
   @apply rqti:flex rqti:items-center;
 }
 
-/* 분수 열은 분자·분모 중 긴 칸 너비를 따르고, 두 칸은 그 너비로 늘어난다. 분수선(분자 border-bottom)도 같이 길어진다. */
+/* 분수 열은 분자·분모 중 긴 글자 수 너비를 따른다.
+   정수가 커져도 1글자 분수 칸 아래로는 줄어들지 않는다. */
 .qti-ext-fraction .qti-ext-fraction-frac {
+  flex: 0 1 auto;
+
+  width: fit-content;
+
+  /* p-1 좌우 패딩만큼 더해 입력칸 자체가 1글자 너비를 유지한다. */
+  min-width: calc(var(--qti-fraction-min-input) + 0.5rem);
+  max-width: 100%;
+
   @apply rqti:flex rqti:flex-col rqti:items-stretch;
 }
 
@@ -1971,7 +1991,30 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
 
   width: auto;
   min-width: 0;
-  max-width: none;
+  max-width: 100%;
+}
+
+/* 정수 칸은 글자 수 너비를 유지해 긴 분수에 덮이지 않는다.
+   정수 자신이 단보다 길 때만, 1글자 분수 칸을 남기고 줄어든다. */
+.qti-ext-fraction .qti-ext-fraction-inner > .qti-text-entry.qti-text-entry--inline {
+  flex: 0 0 auto;
+
+  width: max-content;
+  min-width: 0;
+  max-width: calc(100% - var(--qti-fraction-min-input) - 0.5rem);
+}
+
+.qti-ext-fraction .qti-ext-fraction-frac .qti-text-entry.qti-text-entry--inline {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+.qti-ext-fraction .qti-ext-fraction-frac .qti-text-entry__control {
+  width: 100%;
+  min-width: 0;
 }
 
 .qti-ext-fraction
@@ -1986,13 +2029,21 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   flex: 1 1 auto;
 
   width: var(--qti-text-entry-glyph-width);
-  min-width: var(--qti-text-entry-glyph-width);
-  max-width: none;
+  min-width: 0;
+  max-width: 100%;
   padding-inline: calc(var(--qti-text-entry-pad-x, 1rem) / 2);
 
   white-space: nowrap;
 
   @apply rqti:text-center;
+}
+
+.qti-ext-fraction
+  .qti-ext-fraction-frac
+  .qti-text-entry--inline
+  .qti-ext-text-entry-input {
+  min-width: 100%;
+  max-width: 100%;
 }
 
 /* 1ch 칸에는 "답 입력" 플레이스홀더가 잘려 보이므로 숨긴다. */
@@ -4617,12 +4668,13 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   @apply rqti:space-y-0 rqti:p-0;
 }
 
-/* 단 안에서도 빈칸 최소 너비와 좌우 여백을 유지한다. 컨트롤 100%가 단을 채우지 않게 한다. */
+/* 단 안에서도 빈칸 최소 너비와 좌우 여백을 유지한다. 컨트롤 100%가 단을 채우지 않게 한다.
+   분수 칸은 글자 수 너비라 이 최소 너비를 입히면 분자·분모가 단 너비로 늘어난다. */
 .qti-ext-column
   .qti-text-entry--inline:not(
     .qti-ext-text-entry-math,
     .qti-ext-text-entry--measured
-  ) {
+  ):where(:not(.qti-ext-fraction *)) {
   width: max-content;
   min-width: var(--qti-text-entry-min-box);
   max-width: 100%;
@@ -4633,7 +4685,7 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   .qti-text-entry--inline:not(
     .qti-ext-text-entry-math,
     .qti-ext-text-entry--measured
-  )
+  ):where(:not(.qti-ext-fraction *))
   > .qti-text-entry__control {
   width: max-content;
   min-width: var(--qti-text-entry-min-box);
@@ -4644,19 +4696,13 @@ textarea.qti-ext-text-entry-input:placeholder-shown {
   .qti-text-entry--inline:not(
     .qti-ext-text-entry-math,
     .qti-ext-text-entry--measured
-  )
+  ):where(:not(.qti-ext-fraction *))
   > .qti-text-entry__control
   > .qti-ext-text-entry-input {
   flex: 1 1 auto;
 
   width: auto;
   min-width: 100%;
-}
-
-.qti-ext-column .qti-ext-fraction .qti-text-entry.qti-text-entry--inline {
-  width: auto;
-  min-width: 0;
-  max-width: none;
 }
 
 /* 표 안 그룹 빈칸의 셀 너비 비율이 쉼표를 칸 밖으로 밀어 간격을 줄인다. 최소 너비는 바꾸지 않는다. */
