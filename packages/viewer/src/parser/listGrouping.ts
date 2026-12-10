@@ -5,6 +5,7 @@ import { AlphabetListMarker } from "../shared/AlphabetListMarker";
 import { INDENT_UNIT_EM, parseTextIndent } from "../themes/utils";
 
 const LIST_STYLE_TYPE_RE = /qti-list-style-type-([a-z-]+)/;
+const ALIGN_CLASS_RE = /^qti-align-(left|center|right|justify)$/;
 const TEXT_INDENT_RE = /qti-text-indent-(\d+)/;
 const TEXT_INDENT_BLOCK_RE = /qti-text-indent-(?!first-)(\d+)/g;
 
@@ -93,11 +94,20 @@ function buildList(
       );
     }
 
-    if (Object.keys(style).length === 0) {
+    // 문단 정렬은 항목 텍스트에만 두고, 중첩 목록에는 넘기지 않는다.
+    const alignmentClass = className
+      .split(/\s+/)
+      .filter((token) => ALIGN_CLASS_RE.test(token))
+      .join(" ");
+    if (!alignmentClass && Object.keys(style).length === 0) {
       return itemProps.children;
     }
 
-    return React.createElement("div", { style }, itemProps.children);
+    return React.createElement(
+      "div",
+      { className: alignmentClass || undefined, style },
+      itemProps.children
+    );
   };
 
   const { alphabet } = getFrameLayout(frame);
