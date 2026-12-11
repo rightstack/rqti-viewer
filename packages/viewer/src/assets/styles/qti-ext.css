@@ -8814,3 +8814,63 @@ p:has(.qti-ext-image-input-blank) {
 .qti-ext-pg-scope [data-mqti-group-kind="block"] > .qti-ext-table-scroll {
   max-width: 100%;
 }
+
+/* 3열 선잇기. 선택지 영역은 520px이고 문항 가운데에 둔다. */
+.qti-ext-three-way {
+  flex-shrink: 0;
+
+  box-sizing: border-box;
+  width: 520px;
+  min-width: 520px;
+  margin-inline: auto;
+}
+
+.qti-ext-three-way-track {
+  --qti-three-way-min-gap: min(40px, 8%);
+  --qti-three-way-auto-max: calc((520px - 2 * var(--qti-three-way-min-gap)) / 3);
+
+  position: relative;
+
+  display: flex;
+
+  justify-content: space-between;
+  align-items: flex-start;
+
+  box-sizing: border-box;
+  width: 520px;
+  min-width: 520px;
+}
+
+/* 선은 영역을 덮고, flex 항목으로 폭을 차지하지 않는다. */
+.qti-ext-three-way-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  pointer-events: none;
+}
+
+.qti-ext-three-way-column {
+  flex: 0 0 auto;
+
+  box-sizing: border-box;
+}
+
+.qti-ext-three-way-column-fixed {
+  width: var(--qti-three-way-column-width);
+  min-width: var(--qti-three-way-column-width);
+  max-width: var(--qti-three-way-column-width);
+}
+
+.qti-ext-three-way-column-auto {
+  width: max-content;
+  min-width: 104px;
+  max-width: var(--qti-three-way-auto-max);
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+.qti-ext-three-way-column-auto .qti-ext-match-option {
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+}

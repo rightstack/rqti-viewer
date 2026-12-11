@@ -11,6 +11,9 @@ interface MatchingOptionProps {
   canMatchMore?: boolean; // 추가 매칭 가능 여부 (1:N 매칭용)
   isCorrect: boolean;
   isWrong: boolean;
+  /** 연결점별 정오. 없으면 카드의 isCorrect/isWrong을 쓴다. */
+  pointCorrect?: { left?: boolean; right?: boolean };
+  pointWrong?: { left?: boolean; right?: boolean };
   isSubmit?: boolean;
   isPreview?: boolean;
   onSelect: (optionId: string) => void;
@@ -30,6 +33,8 @@ const MatchingOption = forwardRef<HTMLDivElement, MatchingOptionProps>(function 
     canMatchMore = false,
     isCorrect,
     isWrong: isIncorrect,
+    pointCorrect,
+    pointWrong,
     isSubmit = false,
     isPreview = false,
     onSelect,
@@ -70,8 +75,8 @@ const MatchingOption = forwardRef<HTMLDivElement, MatchingOptionProps>(function 
       position === "left" ? "qti-ext-match-point-left" : "qti-ext-match-point-right",
       isSelected && "qti-ext-match-point-selected",
       isPointMatched && "qti-ext-match-point-matched",
-      isCorrect && "qti-ext-match-point-correct",
-      isIncorrect && "qti-ext-match-point-incorrect"
+      (pointCorrect?.[position] ?? isCorrect) && "qti-ext-match-point-correct",
+      (pointWrong?.[position] ?? isIncorrect) && "qti-ext-match-point-incorrect"
     );
   };
 

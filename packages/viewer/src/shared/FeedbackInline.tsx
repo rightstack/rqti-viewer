@@ -92,6 +92,7 @@ export interface FeedbackInlineProps {
   matchItems?: {
     rows: string[];
     cols: string[];
+    mids?: string[];
   };
 }
 

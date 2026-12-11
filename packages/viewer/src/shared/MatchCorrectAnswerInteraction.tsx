@@ -12,7 +12,7 @@ export interface MatchCorrectAnswerInteractionProps {
   token?: string;
   theme?: Theme;
   itemKey?: string;
-  matchItems?: { rows: string[]; cols: string[] };
+  matchItems?: { rows: string[]; cols: string[]; mids?: string[] };
   /** 피드백 블록 안 `MatchInteraction` 루트 `my-4` 보정 등 */
   className?: string;
 }

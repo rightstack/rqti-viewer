@@ -311,7 +311,10 @@ function Question({
   ]);
 
   const canSubmitOptions = useMemo<CanSubmitOptions>(() => {
-    if (!data || !type) return { type };
+    const requireCompleteTriples = (data ?? "").includes(
+      'custom-interaction-type-identifier="three-way-match"'
+    );
+    if (!data || !type) return { type, requireCompleteTriples };
 
     if (type === ITEM_TYPE.HTQ) {
       return { type, hottextRequirements: readHottextSubmitRequirements(data) };
@@ -339,7 +342,7 @@ function Question({
         (data.match(/<qti-gap[\s>/]/g) ?? []).length || undefined;
     }
 
-    return { type, expectedResponseCount };
+    return { type, expectedResponseCount, requireCompleteTriples };
   }, [data, type]);
 
   const canSubmit = canSubmitUtil(responses, canSubmitOptions);

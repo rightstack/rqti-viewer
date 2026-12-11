@@ -17,6 +17,7 @@ import {
   IMAGE_INPUT_BLANK_TYPE,
   collectImageBlankCellIds,
 } from "../interactions/image-input-blank/utils";
+import { THREE_WAY_MATCH_TYPE, parseTripleList } from "../interactions/match/threeWay";
 import { parsePairs } from "../interactions/match/utils";
 import {
   MATH_INPUT_BLANK_TYPE,
@@ -1140,29 +1141,69 @@ export function buildCorrectAnswerFeedbackGroups(
 const ROW_ID_RE = /^ROW_(\d+)$/i;
 const COL_ID_RE = /^COL_(\d+)$/i;
 
+export type MatchColumnIdentifiers = {
+  rows: string[];
+  cols: string[];
+  /** three-way-match PCI의 가운데 열. 2way에는 없다. */
+  mids?: string[];
+};
+
+function responseIdMatches(
+  element: Element,
+  responseIdentifier: string | null | undefined,
+): boolean {
+  const rid = responseIdentifier?.trim();
+  if (!rid) return true;
+  return element.getAttribute("response-identifier")?.trim() === rid;
+}
+
+function collectChoiceIdentifiers(
+  set: Element,
+  choiceSelector: string,
+  idAttribute: string,
+): string[] {
+  const out: string[] = [];
+  set.querySelectorAll(choiceSelector).forEach((el) => {
+    const id = el.getAttribute(idAttribute)?.trim() ?? "";
+    if (id) out.push(id);
+  });
+  return out;
+}
+
+function extractThreeWayColumnIdentifiers(interaction: Element): MatchColumnIdentifiers {
+  const root = interaction.querySelector(".qti-ext-three-way-match");
+  const sets = root ? Array.from(root.querySelectorAll(":scope > .qti-ext-match-set")) : [];
+  if (sets.length < 3) return { rows: [], mids: [], cols: [] };
+  return {
+    rows: collectChoiceIdentifiers(sets[0], ":scope > .qti-ext-match-choice", "data-identifier"),
+    mids: collectChoiceIdentifiers(sets[1], ":scope > .qti-ext-match-choice", "data-identifier"),
+    cols: collectChoiceIdentifiers(sets[2], ":scope > .qti-ext-match-choice", "data-identifier"),
+  };
+}
+
 /**
- * `qti-match-interaction` 안 첫·둘째 `qti-simple-match-set`의
- * `qti-simple-associable-choice` identifier를 문서 순서로 수집한다.
- * 3개 이상 세트인 경우 MatchAnswerView가 2열만 가정하므로 앞 두 세트만 사용한다.
+ * 2way는 `qti-match-interaction`의 앞 두 세트 identifier.
+ * 3way는 `three-way-match` PCI의 세 열 identifier.
  */
 export function extractMatchRowColIdentifiersFromQtiXml(
   qtiXml: string | null | undefined,
   responseIdentifier?: string | null,
-): { rows: string[]; cols: string[] } | null {
+): MatchColumnIdentifiers | null {
   if (!qtiXml?.trim()) return null;
   const doc = new DOMParser().parseFromString(qtiXml, "text/xml");
   if (doc.querySelector("parsererror")) return null;
 
-  const rid = responseIdentifier?.trim();
-  let interaction: Element | null = null;
-  if (rid) {
-    interaction =
-      Array.from(doc.querySelectorAll("qti-match-interaction")).find(
-        (el) => el.getAttribute("response-identifier")?.trim() === rid,
-      ) ?? null;
-  } else {
-    interaction = doc.querySelector("qti-match-interaction");
-  }
+  const threeWay = Array.from(doc.querySelectorAll("qti-portable-custom-interaction")).find(
+    (el) =>
+      el.getAttribute("custom-interaction-type-identifier") === THREE_WAY_MATCH_TYPE &&
+      responseIdMatches(el, responseIdentifier),
+  );
+  if (threeWay) return extractThreeWayColumnIdentifiers(threeWay);
+
+  const interaction =
+    Array.from(doc.querySelectorAll("qti-match-interaction")).find((el) =>
+      responseIdMatches(el, responseIdentifier),
+    ) ?? null;
 
   if (!interaction) return null;
 
@@ -1178,18 +1219,9 @@ export function extractMatchRowColIdentifiersFromQtiXml(
     return { rows: [], cols: [] };
   }
 
-  const collectIdentifiers = (set: Element): string[] => {
-    const out: string[] = [];
-    set.querySelectorAll("qti-simple-associable-choice").forEach((el) => {
-      const id = el.getAttribute("identifier")?.trim() ?? "";
-      if (id) out.push(id);
-    });
-    return out;
-  };
-
   return {
-    rows: collectIdentifiers(matchSets[0]),
-    cols: collectIdentifiers(matchSets[1]),
+    rows: collectChoiceIdentifiers(matchSets[0], "qti-simple-associable-choice", "identifier"),
+    cols: collectChoiceIdentifiers(matchSets[1], "qti-simple-associable-choice", "identifier"),
   };
 }
 
@@ -1343,7 +1375,7 @@ export function isHottextInteractionResponse(
   );
 }
 
-/** 해당 응답이 문항 XML 안의 qti-match-interaction 인지 */
+/** 해당 응답이 2way match 또는 three-way-match PCI인지 */
 export function isMatchInteractionResponse(
   qtiXml: string | null | undefined,
   responseIdentifier: string,
@@ -1352,8 +1384,29 @@ export function isMatchInteractionResponse(
   if (!rid || !qtiXml?.trim()) return false;
   const doc = new DOMParser().parseFromString(qtiXml, "text/xml");
   if (doc.querySelector("parsererror")) return false;
-  return Array.from(doc.querySelectorAll("qti-match-interaction")).some(
+  const isMatch = Array.from(doc.querySelectorAll("qti-match-interaction")).some(
     (el) => el.getAttribute("response-identifier")?.trim() === rid,
+  );
+  if (isMatch) return true;
+  return Array.from(doc.querySelectorAll("qti-portable-custom-interaction")).some(
+    (el) =>
+      el.getAttribute("custom-interaction-type-identifier") === THREE_WAY_MATCH_TYPE &&
+      el.getAttribute("response-identifier")?.trim() === rid,
+  );
+}
+
+function isThreeWayMatchResponse(
+  qtiXml: string | null | undefined,
+  responseIdentifier: string,
+): boolean {
+  const rid = responseIdentifier.trim();
+  if (!rid || !qtiXml?.trim()) return false;
+  const doc = new DOMParser().parseFromString(qtiXml, "text/xml");
+  if (doc.querySelector("parsererror")) return false;
+  return Array.from(doc.querySelectorAll("qti-portable-custom-interaction")).some(
+    (el) =>
+      el.getAttribute("custom-interaction-type-identifier") === THREE_WAY_MATCH_TYPE &&
+      el.getAttribute("response-identifier")?.trim() === rid,
   );
 }
 
@@ -1392,6 +1445,10 @@ export function getMatchCorrectResponseStrings(
   value: unknown,
 ): string[] | null {
   if (!isMatchInteractionResponse(qtiXml, responseIdentifier)) return null;
+  if (isThreeWayMatchResponse(qtiXml, responseIdentifier)) {
+    const triples = parseTripleList(Array.isArray(value) ? value : [value]);
+    return triples.length > 0 ? triples : null;
+  }
   const pairs = matchPairsForDisplay(value);
   if (pairs.length === 0) return null;
   const out: string[] = [];
@@ -1417,6 +1474,8 @@ export function formatMatchCorrectAnswerForDisplay(
   );
   if (strings === null) return null;
   const parts = strings.map((seg) => {
+    const tokens = seg.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 3) return `${tokens[0]} → ${tokens[1]} → ${tokens[2]}`;
     const spaceIdx = seg.indexOf(" ");
     if (spaceIdx < 0) return seg;
     const left = seg.slice(0, spaceIdx);

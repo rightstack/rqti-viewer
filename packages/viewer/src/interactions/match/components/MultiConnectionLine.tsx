@@ -12,17 +12,42 @@ interface MultiConnectionLineProps {
   pairs: AdjacentPair[];
   allChoices: MatchingOptionType[][];
   isSubmit: boolean;
+  /** 제출 후 선 정오. 없으면 qti-ext-match-line만 붙인다. */
+  lineStatus?: (pair: AdjacentPair) => { correct: boolean; incorrect: boolean };
   /** 응시 중일 때만 전달. 선을 누르면 그 쌍만 해제한다. */
   onRemovePair?: (leftId: string, rightId: string, pairIndex: number) => void;
 }
 
+interface DrawnConnection {
+  line: SVGLineElement;
+  hit: SVGLineElement | null;
+}
+
+function lineKey(pair: AdjacentPair): string {
+  return `${pair.pairIndex}:${pair.leftId}:${pair.rightId}`;
+}
+
+function setLineGeometry(
+  line: SVGLineElement,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number
+): void {
+  line.setAttribute("x1", x1.toString());
+  line.setAttribute("y1", y1.toString());
+  line.setAttribute("x2", x2.toString());
+  line.setAttribute("y2", y2.toString());
+}
+
 const MultiConnectionLine = ({
   pairs,
-  allChoices,
   isSubmit,
+  lineStatus,
   onRemovePair,
 }: MultiConnectionLineProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
+  const drawnLinesRef = useRef(new Map<string, DrawnConnection>());
   const onRemovePairRef = useRef(onRemovePair);
   const canRemovePair = Boolean(onRemovePair);
 
@@ -66,40 +91,63 @@ const MultiConnectionLine = ({
       if (ratio > 0 && ratio !== 1) scale = ratio;
     }
 
-    const existingElements = svg.querySelectorAll("line");
-    existingElements.forEach((el) => el.remove());
+    const activeKeys = new Set(pairs.map(lineKey));
+    drawnLinesRef.current.forEach((drawn, key) => {
+      if (activeKeys.has(key)) return;
+      drawn.line.remove();
+      drawn.hit?.remove();
+      drawnLinesRef.current.delete(key);
+    });
 
     if (pairs.length === 0) return;
 
-    // SVG의 부모의 부모(grid)에서 점을 찾는다. 선택지 열은 SVG 래퍼의 형제다.
+    const lineClassName = (pair: AdjacentPair) => {
+      const status = lineStatus?.(pair);
+      const classes = ["qti-ext-match-line"];
+      if (status?.correct) classes.push("qti-ext-match-line-correct");
+      if (status?.incorrect) classes.push("qti-ext-match-line-incorrect");
+      return classes.join(" ");
+    };
+
+    // 선 SVG는 열 래퍼 안에 있고, 연결점은 같은 그리드의 다른 칸에 있다.
     const root = svg.parentElement?.parentElement ?? svg.parentElement;
     if (!root) return;
 
-    const appendLine = (pair: AdjacentPair, x1: number, y1: number, x2: number, y2: number) => {
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("x1", x1.toString());
-      line.setAttribute("y1", y1.toString());
-      line.setAttribute("x2", x2.toString());
-      line.setAttribute("y2", y2.toString());
-      line.setAttribute("class", "qti-ext-match-line");
-      line.style.strokeDasharray = "0 1000";
-      line.style.animation = "qti-ext-draw-line 0.3s ease-out forwards";
-      svg.appendChild(line);
+    const upsertLine = (pair: AdjacentPair, x1: number, y1: number, x2: number, y2: number) => {
+      const key = lineKey(pair);
+      let drawn = drawnLinesRef.current.get(key);
+      if (!drawn) {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("class", lineClassName(pair));
+        line.style.strokeDasharray = "0 1000";
+        line.style.animation = "qti-ext-draw-line 0.3s ease-out forwards";
+        setLineGeometry(line, x1, y1, x2, y2);
+        svg.appendChild(line);
+        drawn = { line, hit: null };
+        drawnLinesRef.current.set(key, drawn);
+      } else {
+        drawn.line.setAttribute("class", lineClassName(pair));
+        setLineGeometry(drawn.line, x1, y1, x2, y2);
+      }
 
-      if (!canRemovePair) return;
+      if (!canRemovePair) {
+        drawn.hit?.remove();
+        drawn.hit = null;
+        return;
+      }
 
-      const hit = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      hit.setAttribute("x1", x1.toString());
-      hit.setAttribute("y1", y1.toString());
-      hit.setAttribute("x2", x2.toString());
-      hit.setAttribute("y2", y2.toString());
-      hit.setAttribute("class", "qti-ext-match-line-hit");
-      hit.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        onRemovePairRef.current?.(pair.leftId, pair.rightId, pair.pairIndex);
-      });
-      svg.appendChild(hit);
+      if (!drawn.hit) {
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        hit.setAttribute("class", "qti-ext-match-line-hit");
+        hit.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onRemovePairRef.current?.(pair.leftId, pair.rightId, pair.pairIndex);
+        });
+        svg.appendChild(hit);
+        drawn.hit = hit;
+      }
+      setLineGeometry(drawn.hit, x1, y1, x2, y2);
     };
 
     pairs.forEach((pair) => {
@@ -125,7 +173,7 @@ const MultiConnectionLine = ({
         const endX = (rightRect.left - svgRect.left) / scale;
         const endY = (rightRect.top + rightRect.height / 2 - svgRect.top) / scale;
 
-        appendLine(pair, startX, startY, endX, endY);
+        upsertLine(pair, startX, startY, endX, endY);
         return;
       }
 
@@ -139,9 +187,9 @@ const MultiConnectionLine = ({
       const endX = (rightRect.left + rightRect.width / 2 - svgRect.left) / scale;
       const endY = (rightRect.top + rightRect.height / 2 - svgRect.top) / scale;
 
-      appendLine(pair, startX, startY, endX, endY);
+      upsertLine(pair, startX, startY, endX, endY);
     });
-  }, [pairs, allChoices, isSubmit, canRemovePair]);
+  }, [pairs, isSubmit, lineStatus, canRemovePair]);
 
   useEffect(() => {
     measureAndDraw();

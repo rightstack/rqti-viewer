@@ -50,6 +50,16 @@ export interface CanSubmitOptions {
   type?: ItemsType;
   expectedResponseCount?: number;
   hottextRequirements?: HottextSubmitRequirement[];
+  /** three-way-match는 ID 세 개짜리 값이 하나 이상일 때만 제출한다. */
+  requireCompleteTriples?: boolean;
+}
+
+function isCompleteTriple(value: unknown): boolean {
+  return typeof value === "string" && value.trim().split(/\s+/).filter(Boolean).length === 3;
+}
+
+function hasCompleteTriple(value: unknown): boolean {
+  return Array.isArray(value) && value.some(isCompleteTriple);
 }
 
 function isNonEmpty(value: unknown): boolean {
@@ -81,7 +91,12 @@ function countFilledGapPairs(responses: ResponseValueMap): number {
 }
 
 export function canSubmitUtil(responses: ResponseValueMap, options?: CanSubmitOptions): boolean {
-  const { type, expectedResponseCount, hottextRequirements } = options ?? {};
+  const { type, expectedResponseCount, hottextRequirements, requireCompleteTriples } =
+    options ?? {};
+
+  if (requireCompleteTriples) {
+    return Object.values(responses).some(hasCompleteTriple);
+  }
 
   if (type === ITEM_TYPE.HTQ) {
     return canSubmitHottext(responses, hottextRequirements ?? []);

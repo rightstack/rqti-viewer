@@ -24,6 +24,19 @@ export type MatchInteractionColumnsProps = {
   canMatchMore: (optionId: string) => boolean;
   isOptionCorrect: (optionId: string) => boolean;
   isOptionWrong: (optionId: string) => boolean;
+  pointCorrect?: (
+    optionId: string,
+    setIndex: number
+  ) => { left?: boolean; right?: boolean } | undefined;
+  pointWrong?: (
+    optionId: string,
+    setIndex: number
+  ) => { left?: boolean; right?: boolean } | undefined;
+  /** 3열은 모든 열의 높이를 잰다. */
+  measureAllColumns?: boolean;
+  /** 3열 열 너비. 양의 정수 px이고, null이면 내용 너비다. 2열은 넘기지 않는다. */
+  columnWidths?: Array<number | null>;
+  columnMinHeights?: Array<Array<number | undefined>>;
   getSide: (setIndex: number) => "left" | "center" | "right";
   handleMatchSelect: (optionId: string) => void;
   options: Omit<
@@ -56,6 +69,11 @@ export const MatchInteractionColumns: React.FC<MatchInteractionColumnsProps> = (
     canMatchMore,
     isOptionCorrect,
     isOptionWrong,
+    pointCorrect,
+    pointWrong,
+    measureAllColumns = false,
+    columnWidths,
+    columnMinHeights,
     getSide,
     handleMatchSelect,
     options,
@@ -66,18 +84,36 @@ export const MatchInteractionColumns: React.FC<MatchInteractionColumnsProps> = (
   return (
     <>
       {allChoices.map((choices, setIndex) => {
-        const isMeasuredCol = !isMultiWay && (setIndex === 0 || setIndex === 1);
+        const isMeasuredCol =
+          measureAllColumns || (!isMultiWay && (setIndex === 0 || setIndex === 1));
         const isShortCol =
           isMeasuredCol &&
           !hasSameOptionCount &&
           ((setIndex === 0 && shortColumn === "left") ||
             (setIndex === 1 && shortColumn === "right"));
 
+        const columnWidth = columnWidths?.[setIndex];
+        const isThreeWayColumn = columnWidths !== undefined;
+        const isAutoColumn = columnWidth === undefined || columnWidth === null;
+
         return (
           <div
             key={getSetKey(setIndex)}
             ref={isMeasuredCol && !hasSameOptionCount ? setColRefBySetIndex(setIndex) : undefined}
-            className="rqti:flex rqti:flex-col rqti:gap-3"
+            className={
+              isThreeWayColumn
+                ? `qti-ext-three-way-column rqti:flex rqti:flex-col rqti:gap-3 ${
+                    isAutoColumn
+                      ? "qti-ext-three-way-column-auto"
+                      : "qti-ext-three-way-column-fixed"
+                  }`
+                : "rqti:flex rqti:flex-col rqti:gap-3"
+            }
+            style={
+              isAutoColumn
+                ? undefined
+                : ({ "--qti-three-way-column-width": `${columnWidth}px` } as React.CSSProperties)
+            }
           >
             {choices.map((option, optionIndex) => {
               const optionRef =
@@ -88,12 +124,15 @@ export const MatchInteractionColumns: React.FC<MatchInteractionColumnsProps> = (
                 isMeasuredCol && hasSameOptionCount
                   ? setCardRefByIndex(optionIndex, setIndex)
                   : undefined;
+              const columnMin = columnMinHeights?.[setIndex]?.[optionIndex];
               const minHeight =
-                isMeasuredCol && hasSameOptionCount
-                  ? rowHeights[optionIndex]
-                  : isShortCol && shortColumnMinHeights[optionIndex] !== undefined
-                    ? shortColumnMinHeights[optionIndex]
-                    : undefined;
+                columnMin !== undefined
+                  ? columnMin
+                  : isMeasuredCol && hasSameOptionCount
+                    ? rowHeights[optionIndex]
+                    : isShortCol && shortColumnMinHeights[optionIndex] !== undefined
+                      ? shortColumnMinHeights[optionIndex]
+                      : undefined;
 
               return (
                 <div key={option.identifier}>
@@ -107,6 +146,8 @@ export const MatchInteractionColumns: React.FC<MatchInteractionColumnsProps> = (
                     canMatchMore={canMatchMore(option.identifier)}
                     isCorrect={isOptionCorrect(option.identifier)}
                     isWrong={isOptionWrong(option.identifier)}
+                    pointCorrect={pointCorrect?.(option.identifier, setIndex)}
+                    pointWrong={pointWrong?.(option.identifier, setIndex)}
                     isSubmit={isSubmit}
                     isPreview={isPreview}
                     onSelect={handleMatchSelect}

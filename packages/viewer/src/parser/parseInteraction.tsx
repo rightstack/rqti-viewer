@@ -15,6 +15,7 @@ import {
   parseHottextInteraction,
   parseInlineChoiceInteraction,
   parseMatchInteraction,
+  parseThreeWayMatchInteraction,
   parseClozeGroupInputInteraction,
   parseImageInputBlankInteraction,
   parseMathInputBlankInteraction,
@@ -103,6 +104,7 @@ export const parseNode = (
     case "qti-portable-custom-interaction":
       // 각 parser가 custom-interaction-type-identifier를 보고 자기 유형만 처리한다.
       parsedInteraction =
+        parseThreeWayMatchInteraction(element, options, index) ??
         parseMathInputBlankInteraction(element, options, index) ??
         parseImageInputBlankInteraction(element, options, index) ??
         parseClozeGroupInputInteraction(element, options);

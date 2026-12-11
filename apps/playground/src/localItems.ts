@@ -590,8 +590,74 @@ const HTQ_SHAPE_XML = `<?xml version="1.0" encoding="UTF-8"?>
   </qti-item-body>
 </qti-assessment-item>`;
 
+const THREE_WAY_MATCH_XML = `<qti-assessment-item identifier="match-country-capital-currency"
+                      title="나라-수도-화폐 매칭"
+                      adaptive="false"
+                      time-dependent="false">
+
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="string">
+    <qti-correct-response>
+      <qti-value>country1 capital1 currency1</qti-value>
+      <qti-value>country2 capital2 currency2</qti-value>
+      <qti-value>country3 capital3 currency3</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+
+  <qti-item-body><p>각 나라에 맞는 수도와 화폐를 선택하세요.</p><qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="three-way-match">
+      <qti-interaction-markup>
+        <div class="qti-ext-three-way-match" data-card-height="auto">
+          <div class="qti-ext-match-set" data-width="140">
+            <div class="qti-ext-match-choice" data-identifier="country1" data-match-max="1"><p>대한민국</p></div>
+            <div class="qti-ext-match-choice" data-identifier="country2" data-match-max="1"><p>일본</p></div>
+            <div class="qti-ext-match-choice" data-identifier="country3" data-match-max="1"><p>중국</p></div>
+          </div>
+          <div class="qti-ext-match-set" data-width="180">
+            <div class="qti-ext-match-choice" data-identifier="capital1" data-match-max="1"><p>서울</p></div>
+            <div class="qti-ext-match-choice" data-identifier="capital2" data-match-max="1"><p>도쿄</p></div>
+            <div class="qti-ext-match-choice" data-identifier="capital3" data-match-max="1"><p>베이징</p></div>
+          </div>
+          <div class="qti-ext-match-set" data-width="160">
+            <div class="qti-ext-match-choice" data-identifier="currency1" data-match-max="1"><p>원 (KRW)</p></div>
+            <div class="qti-ext-match-choice" data-identifier="currency2" data-match-max="1"><p>엔 (JPY)</p></div>
+            <div class="qti-ext-match-choice" data-identifier="currency3" data-match-max="1"><p>위안 (CNY)</p></div>
+          </div>
+        </div>
+      </qti-interaction-markup>
+    </qti-portable-custom-interaction></qti-item-body>
+</qti-assessment-item>`;
+
+const THREE_WAY_MEDIA_XML = `<qti-assessment-item xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i_9850r4uzyy99rdii" title="[테스트] 3단 선잇기 " time-dependent="false" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 /assessment/xml-catalog/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd"><qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="string"><qti-correct-response><qti-value>LEFT_3 MID_3 RIGHT_1</qti-value><qti-value>LEFT_1 MID_2 RIGHT_2</qti-value><qti-value>LEFT_2 MID_1 RIGHT_2</qti-value></qti-correct-response></qti-response-declaration><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0.0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>1.0</qti-value></qti-default-value></qti-outcome-declaration><qti-item-body><div class="qti-ext-prompt"><p>3단 선잇기 </p></div><qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="three-way-match"><qti-interaction-markup><div class="qti-ext-three-way-match" data-card-height="auto"><div class="qti-ext-match-set" data-width="160"><div class="qti-ext-match-choice" data-identifier="LEFT_1" data-match-max="0"><figure class="qti-ext-figure qti-align-right"><img src="/api/v3/assessment-resource/object/1438" alt="basalt-4" width="93"/></figure><p/></div><div class="qti-ext-match-choice" data-identifier="LEFT_2" data-match-max="0"><p><img class="qti-ext-inline-image" src="/api/v3/assessment-resource/object/1436" alt="granite-2" data-inline-image-height="2.25"/></p><p/></div><div class="qti-ext-match-choice" data-identifier="LEFT_3" data-match-max="0"><p><span class="qti-ext-mathfield" data-latex="\\frac{2}{3}">\\frac{2}{3}</span></p></div></div><div class="qti-ext-match-set" data-width="104"><div class="qti-ext-match-choice" data-identifier="MID_1" data-match-max="0"><p>1</p></div><div class="qti-ext-match-choice" data-identifier="MID_2" data-match-max="0"><p>2</p></div><div class="qti-ext-match-choice" data-identifier="MID_3" data-match-max="0"><p>3</p></div></div><div class="qti-ext-match-set" data-width="104"><div class="qti-ext-match-choice" data-identifier="RIGHT_1" data-match-max="0"><p>가나다</p></div><div class="qti-ext-match-choice" data-identifier="RIGHT_2" data-match-max="0"><p>ABC</p></div><div class="qti-ext-match-choice" data-identifier="RIGHT_3" data-match-max="0"><figure class="qti-ext-figure"><img src="/api/v3/assessment-resource/object/1435" alt="basalt-1" width="240"/></figure><p/></div></div></div></qti-interaction-markup></qti-portable-custom-interaction></qti-item-body></qti-assessment-item>`;
+
 export const LOCAL_ITEMS: Record<string, QuestionItem> = {
   ...PARAGRAPH_GROUP_ITEMS,
+  "three-way-match": {
+    id: -40,
+    qtiIdentifier: "three-way-match",
+    title: "3단 선잇기 (나라-수도-화폐)",
+    type: ITEM_TYPE.MATCH,
+    qtiXml: THREE_WAY_MATCH_XML,
+    correctAnswer: {
+      RESPONSE: [
+        "country1 capital1 currency1",
+        "country2 capital2 currency2",
+        "country3 capital3 currency3",
+      ],
+    },
+    settings: null,
+    feedbacks: [CORRECT_FEEDBACK],
+  },
+  "i_9850r4uzyy99rdii": {
+    id: -41,
+    qtiIdentifier: "i_9850r4uzyy99rdii",
+    title: "[테스트] 3단 선잇기",
+    type: ITEM_TYPE.MATCH,
+    qtiXml: THREE_WAY_MEDIA_XML,
+    correctAnswer: {
+      RESPONSE: ["LEFT_3 MID_3 RIGHT_1", "LEFT_1 MID_2 RIGHT_2", "LEFT_2 MID_1 RIGHT_2"],
+    },
+    settings: null,
+    feedbacks: [CORRECT_FEEDBACK],
+  },
   "hsq-local": {
     id: -20,
     qtiIdentifier: "hsq-local",
@@ -1013,6 +1079,16 @@ export const LOCAL_ITEMS: Record<string, QuestionItem> = {
 
 export const LOCAL_SAMPLE_ITEMS: SampleItem[] = [
   ...PARAGRAPH_GROUP_SAMPLE_ITEMS,
+  {
+    type: ITEM_TYPE.MATCH,
+    label: "3단 선잇기",
+    qtiIdentifier: "three-way-match",
+  },
+  {
+    type: ITEM_TYPE.MATCH,
+    label: "3단 선잇기 · 이미지",
+    qtiIdentifier: "i_9850r4uzyy99rdii",
+  },
   {
     type: ITEM_TYPE.HSQ,
     label: "핫스팟 (HSQ)",
