@@ -626,10 +626,24 @@ const THREE_WAY_MATCH_XML = `<qti-assessment-item identifier="match-country-capi
     </qti-portable-custom-interaction></qti-item-body>
 </qti-assessment-item>`;
 
+const THREE_WAY_USER_XML = `<qti-assessment-item xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i_a5bnxgsi7nr2gvxr" title="[테스트][TMQ]- 3단 선잇기" time-dependent="false" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 /assessment/xml-catalog/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd"><qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="string"><qti-correct-response><qti-value>LEFT_3 MID_3 RIGHT_2</qti-value><qti-value>LEFT_1 MID_2 RIGHT_3</qti-value><qti-value>LEFT_2 MID_1 RIGHT_1</qti-value></qti-correct-response></qti-response-declaration><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0.0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>1.0</qti-value></qti-default-value></qti-outcome-declaration><qti-item-body><div class="qti-ext-prompt"><p>3단 선잇기 작업 테스트 </p></div><p class="qti-text-indent-1 qti-list-style-type-disc">2342342</p><p class="qti-text-indent-1 qti-list-style-type-disc" data-list-start="2">234234234</p><qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="three-way-match"><qti-interaction-markup><div class="qti-ext-three-way-match" data-card-height="equal"><div class="qti-ext-match-set" data-width="110"><div class="qti-ext-match-choice" data-identifier="LEFT_1" data-match-max="1"><p class="qti-align-center">선택지1</p></div><div class="qti-ext-match-choice" data-identifier="LEFT_2" data-match-max="1"><p class="qti-align-center">선택지2</p></div><div class="qti-ext-match-choice" data-identifier="LEFT_3" data-match-max="1"><p class="qti-align-center">선택지3</p></div></div><div class="qti-ext-match-set" data-width="220"><div class="qti-ext-match-choice" data-identifier="MID_1" data-match-max="1"><p class="qti-align-center">선택지2</p></div><div class="qti-ext-match-choice" data-identifier="MID_2" data-match-max="1"><p class="qti-align-center">선택지1</p></div><div class="qti-ext-match-choice" data-identifier="MID_3" data-match-max="1"><p class="qti-align-center">선택지3</p></div></div><div class="qti-ext-match-set" data-width="110"><div class="qti-ext-match-choice" data-identifier="RIGHT_1" data-match-max="1"><p class="qti-align-center">선택지2234234234234234</p></div><div class="qti-ext-match-choice" data-identifier="RIGHT_2" data-match-max="1"><p class="qti-align-center">선택지3</p></div><div class="qti-ext-match-choice" data-identifier="RIGHT_3" data-match-max="1"><p class="qti-align-center">선택지1</p></div></div></div></qti-interaction-markup></qti-portable-custom-interaction></qti-item-body><qti-response-processing><qti-response-condition><qti-response-if><qti-and><qti-match><qti-variable identifier="RESPONSE"/><qti-correct identifier="RESPONSE"/></qti-match></qti-and><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1.0</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">0.0</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing></qti-assessment-item>`;
+
 const THREE_WAY_MEDIA_XML = `<qti-assessment-item xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i_9850r4uzyy99rdii" title="[테스트] 3단 선잇기 " time-dependent="false" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 /assessment/xml-catalog/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd"><qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="string"><qti-correct-response><qti-value>LEFT_3 MID_3 RIGHT_1</qti-value><qti-value>LEFT_1 MID_2 RIGHT_2</qti-value><qti-value>LEFT_2 MID_1 RIGHT_2</qti-value></qti-correct-response></qti-response-declaration><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0.0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>1.0</qti-value></qti-default-value></qti-outcome-declaration><qti-item-body><div class="qti-ext-prompt"><p>3단 선잇기 </p></div><qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="three-way-match"><qti-interaction-markup><div class="qti-ext-three-way-match" data-card-height="auto"><div class="qti-ext-match-set" data-width="160"><div class="qti-ext-match-choice" data-identifier="LEFT_1" data-match-max="0"><figure class="qti-ext-figure qti-align-right"><img src="/api/v3/assessment-resource/object/1438" alt="basalt-4" width="93"/></figure><p/></div><div class="qti-ext-match-choice" data-identifier="LEFT_2" data-match-max="0"><p><img class="qti-ext-inline-image" src="/api/v3/assessment-resource/object/1436" alt="granite-2" data-inline-image-height="2.25"/></p><p/></div><div class="qti-ext-match-choice" data-identifier="LEFT_3" data-match-max="0"><p><span class="qti-ext-mathfield" data-latex="\\frac{2}{3}">\\frac{2}{3}</span></p></div></div><div class="qti-ext-match-set" data-width="104"><div class="qti-ext-match-choice" data-identifier="MID_1" data-match-max="0"><p>1</p></div><div class="qti-ext-match-choice" data-identifier="MID_2" data-match-max="0"><p>2</p></div><div class="qti-ext-match-choice" data-identifier="MID_3" data-match-max="0"><p>3</p></div></div><div class="qti-ext-match-set" data-width="104"><div class="qti-ext-match-choice" data-identifier="RIGHT_1" data-match-max="0"><p>가나다</p></div><div class="qti-ext-match-choice" data-identifier="RIGHT_2" data-match-max="0"><p>ABC</p></div><div class="qti-ext-match-choice" data-identifier="RIGHT_3" data-match-max="0"><figure class="qti-ext-figure"><img src="/api/v3/assessment-resource/object/1435" alt="basalt-1" width="240"/></figure><p/></div></div></div></qti-interaction-markup></qti-portable-custom-interaction></qti-item-body></qti-assessment-item>`;
 
 export const LOCAL_ITEMS: Record<string, QuestionItem> = {
   ...PARAGRAPH_GROUP_ITEMS,
+  i_a5bnxgsi7nr2gvxr: {
+    id: -42,
+    qtiIdentifier: "i_a5bnxgsi7nr2gvxr",
+    title: "[테스트][TMQ]- 3단 선잇기",
+    type: ITEM_TYPE.MATCH,
+    qtiXml: THREE_WAY_USER_XML,
+    correctAnswer: {
+      RESPONSE: ["LEFT_3 MID_3 RIGHT_2", "LEFT_1 MID_2 RIGHT_3", "LEFT_2 MID_1 RIGHT_1"],
+    },
+    settings: null,
+    feedbacks: [],
+  },
   "three-way-match": {
     id: -40,
     qtiIdentifier: "three-way-match",
@@ -1083,6 +1097,11 @@ export const LOCAL_SAMPLE_ITEMS: SampleItem[] = [
     type: ITEM_TYPE.MATCH,
     label: "3단 선잇기",
     qtiIdentifier: "three-way-match",
+  },
+  {
+    type: ITEM_TYPE.MATCH,
+    label: "3단 선잇기 · 작업 테스트",
+    qtiIdentifier: "i_a5bnxgsi7nr2gvxr",
   },
   {
     type: ITEM_TYPE.MATCH,
