@@ -259,13 +259,25 @@ export const ThreeWayMatchInteraction: React.FC<
     });
   };
 
+  // 가운데는 연결점이 둘이다. 한쪽만 이어져 있으면 카드 클릭은 남은 점을 고르는 것이지 선을 지우는 것이 아니다.
+  const hasFreePoint = (id: string, index: number) => {
+    if (index !== 1) return false;
+    const linkedLeft = edges.some(
+      (edge) => edge.pairIndex === 0 && edge.rightId === id,
+    );
+    const linkedRight = edges.some(
+      (edge) => edge.pairIndex === 1 && edge.leftId === id,
+    );
+    return linkedLeft !== linkedRight;
+  };
+
   const handleMatchSelect = (optionId: string) => {
     if (effectiveIsSubmit) return;
     const setIndex = getOptionSetIndex(optionId);
     if (setIndex === -1) return;
 
     if (selection?.id === optionId) {
-      setSelection(null);
+      if (!hasFreePoint(optionId, setIndex)) setSelection(null);
       return;
     }
 
@@ -279,9 +291,30 @@ export const ThreeWayMatchInteraction: React.FC<
           edge.leftId === leftId &&
           edge.rightId === rightId,
       );
-      if (duplicate) return;
-      const nextEdges = dedupeEdges([...edges, { leftId, rightId, pairIndex }]);
-      if (wouldExceedMatchMax(nextEdges, [leftId, rightId])) return;
+      let nextEdges = duplicate
+        ? edges
+        : dedupeEdges([...edges, { leftId, rightId, pairIndex }]);
+      if (duplicate || wouldExceedMatchMax(nextEdges, [leftId, rightId])) {
+        const usageTriples = triplesFromEdges(edges);
+        const clickedUsed = choiceUsage(optionId, edges, usageTriples) > 0;
+        const selectedUsed =
+          choiceUsage(selection.id, edges, usageTriples) > 0;
+        // 안 이어진 선택을 이미 이어진 카드에 붙일 때만, 누른 카드의 기존 선을 바꿔 끼운다.
+        if (duplicate || selectedUsed || !clickedUsed) {
+          setSelection({ id: optionId, setIndex });
+          return;
+        }
+        const kept = edges.filter(
+          (edge) =>
+            edge.pairIndex !== pairIndex ||
+            (edge.leftId !== optionId && edge.rightId !== optionId),
+        );
+        nextEdges = dedupeEdges([...kept, { leftId, rightId, pairIndex }]);
+        if (wouldExceedMatchMax(nextEdges, [leftId, rightId])) {
+          setSelection({ id: optionId, setIndex });
+          return;
+        }
+      }
       publish(nextEdges);
       const nextTriples = triplesFromEdges(nextEdges);
       const created = { leftId, rightId, pairIndex } as const;
@@ -305,6 +338,10 @@ export const ThreeWayMatchInteraction: React.FC<
     const triples = triplesFromEdges(edges);
     const used = choiceUsage(optionId, edges, triples) > 0;
     if (used && !canMatchMore(optionId)) {
+      if (hasFreePoint(optionId, setIndex)) {
+        setSelection({ id: optionId, setIndex });
+        return;
+      }
       publish(removeChoicesUsage(optionId, edges));
       setSelection(null);
       return;

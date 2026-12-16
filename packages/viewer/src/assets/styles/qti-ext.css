@@ -8851,6 +8851,9 @@ p:has(.qti-ext-image-input-blank) {
 }
 
 .qti-ext-three-way-column {
+  position: relative;
+  z-index: 2;
+
   flex: 0 0 auto;
 
   box-sizing: border-box;
