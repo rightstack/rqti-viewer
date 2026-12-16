@@ -22,7 +22,15 @@ export const MATH_LEVEL_CONFIG: Record<MathLevel, MathLevelConfig> = {
   },
   high: {
     tabs: HIGH_SCHOOL_MATH_TABS,
-    tabLabel: MATH_TAB_LABEL,
+    tabLabel: {
+      ...MATH_TAB_LABEL,
+      basic: "연산자·집합",
+      statistics: "수·통계",
+      geometry: "기하",
+      setMatrix: "{ }",
+      algebra: "f(x)",
+      characters: "문자",
+    },
     keysByTab: HIGH_SCHOOL_KEYS_BY_TAB,
   },
 };

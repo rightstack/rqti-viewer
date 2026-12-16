@@ -461,6 +461,25 @@ const VCQ_CANCEL_BLANK_FEEDBACK = {
 const GCD_NARROW_XML = String.raw`<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i_6rceiajpw7kfhy3c" title="맞춤온_연결지문 테스트2" time-dependent="false"><qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="string"><qti-correct-response><qti-value>$7$</qti-value></qti-correct-response></qti-response-declaration><qti-response-declaration identifier="RESPONSE_3" cardinality="single" base-type="string"><qti-correct-response><qti-value>$14$</qti-value></qti-correct-response></qti-response-declaration><qti-response-declaration identifier="RESPONSE_4" cardinality="single" base-type="string"><qti-correct-response><qti-value>$2$</qti-value></qti-correct-response></qti-response-declaration><qti-response-declaration identifier="RESPONSE_5" cardinality="single" base-type="string"><qti-correct-response><qti-value>$3$</qti-value></qti-correct-response></qti-response-declaration><qti-response-declaration identifier="RESPONSE_6" cardinality="single" base-type="string"><qti-correct-response><qti-value>$7$</qti-value></qti-correct-response></qti-response-declaration><qti-item-body><div class="qti-ext-question"><p>(2) 나눗셈을 이용하는 방법</p><div class="qti-ext-vcq-grid qti-ext-vcq-grid--response qti-ext-vcq-grid--template-narrow qti-ext-vcq-grid--size-small qti-align-center"><div class="qti-ext-vcq-row qti-ext-vcq-row--normal"><div class="qti-ext-vcq-cell"><span class="qti-ext-mathfield" data-latex="2">2</span></div><div class="qti-ext-vcq-cell"><span class="qti-ext-mathfield" data-latex="28">28</span></div><div class="qti-ext-vcq-cell"><span class="qti-ext-mathfield" data-latex="42">42</span></div><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/></div><div class="qti-ext-vcq-row qti-ext-vcq-row--normal"><div class="qti-ext-vcq-cell qti-ext-vcq-cell--blank"><qti-portable-custom-interaction response-identifier="RESPONSE_1" custom-interaction-type-identifier="math-input-blank" data-is-math="true" data-school-level="m"><qti-interaction-markup><div class="qti-ext-input-blank" data-latex="\inputblank{RESPONSE_1}{1}"/></qti-interaction-markup></qti-portable-custom-interaction></div><div class="qti-ext-vcq-cell qti-ext-vcq-cell--blank"><qti-portable-custom-interaction response-identifier="RESPONSE_3" custom-interaction-type-identifier="math-input-blank" data-is-math="true" data-school-level="m"><qti-interaction-markup><div class="qti-ext-input-blank" data-latex="\inputblank{RESPONSE_3}{2}"/></qti-interaction-markup></qti-portable-custom-interaction></div><div class="qti-ext-vcq-cell"><span class="qti-ext-mathfield" data-latex="21">21</span></div><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/></div><div class="qti-ext-vcq-row qti-ext-vcq-row--normal"><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell qti-ext-vcq-cell--blank"><qti-portable-custom-interaction response-identifier="RESPONSE_4" custom-interaction-type-identifier="math-input-blank" data-is-math="true" data-school-level="m"><qti-interaction-markup><div class="qti-ext-input-blank" data-latex="\inputblank{RESPONSE_4}{1}"/></qti-interaction-markup></qti-portable-custom-interaction></div><div class="qti-ext-vcq-cell qti-ext-vcq-cell--blank"><qti-portable-custom-interaction response-identifier="RESPONSE_5" custom-interaction-type-identifier="math-input-blank" data-is-math="true" data-school-level="m"><qti-interaction-markup><div class="qti-ext-input-blank" data-latex="\inputblank{RESPONSE_5}{1}"/></qti-interaction-markup></qti-portable-custom-interaction></div><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/><div class="qti-ext-vcq-cell"/></div><div class="qti-ext-vcq-row qti-ext-vcq-row--normal"><div class="qti-ext-vcq-cell qti-ext-vcq-cell--blank qti-ext-vcq-cell--merged qti-align-left" data-vcq-colspan="13" data-vcq-content-layout="flow"><qti-portable-custom-interaction response-identifier="RESPONSE_6" custom-interaction-type-identifier="math-input-blank" data-is-math="true" data-school-level="m"><qti-interaction-markup><div class="qti-ext-input-blank" data-latex="⇒\text{ (최대공약수)}=2 \times \inputblank{RESPONSE_6}{1}=\text{(여기 인풋박스 하나 더 있어야 함.)}"/></qti-interaction-markup></qti-portable-custom-interaction></div><div class="qti-ext-vcq-cell"/></div><span class="qti-ext-vcq-division-bar-track qti-ext-vcq-division-bar-track--reverse" data-vcq-grid-column="2 / 4" data-vcq-grid-row="1 / 2" aria-hidden="true"><span class="qti-ext-vcq-division-bar"/></span><span class="qti-ext-vcq-division-bar-track qti-ext-vcq-division-bar-track--reverse" data-vcq-grid-column="2 / 4" data-vcq-grid-row="2 / 3" aria-hidden="true"><span class="qti-ext-vcq-division-bar"/></span></div><p/></div></qti-item-body></qti-assessment-item>`;
 
+/** 고등 수식 키패드. `data-school-level="h"` */
+const MATH_KEYBOARD_HIGH_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+  identifier="quiz_math_blank_high"
+  title="수식 빈칸 고등"
+  xml:lang="ko-KR">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string">
+    <qti-correct-response>
+      <qti-value>3x^2</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-item-body>
+    <div class="qti-ext-question">
+      <p>고등학교 수식 키패드로 빈칸을 채우세요.</p>
+      <p><qti-text-entry-interaction response-identifier="RESPONSE" expected-length="8" data-is-math="true" data-school-level="h"/></p>
+    </div>
+  </qti-item-body>
+</qti-assessment-item>`;
+
 /** 운영 문항 i_8xhmbugp1csipoiq — 시프트엔터와 엔터 줄간격 */
 const LINE_BREAK_XML = String.raw`<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i_8xhmbugp1csipoiq" title="줄바꿈 테스트" time-dependent="false"><qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string"><qti-correct-response><qti-value>$\frac{1}{2}$</qti-value></qti-correct-response></qti-response-declaration><qti-item-body><div class="qti-ext-question"><p class="qti-align-justify"><strong>[자동 줄바꿈] </strong>(가) 운 좋게 나무 열매나 고기를 구했다고 해도 거기서 얻을 수 있는 열량은 매우 적었습니다. 사과를 예로 들어 볼까요? 사과는 <span class="qti-ext-mathfield" data-latex="86">86</span>퍼센트가 수분이고 <span class="qti-ext-mathfield" data-latex="12">12</span>퍼센트가 당분입니다. 즉, <span class="qti-ext-mathfield" data-latex="200">200</span>그램짜리 사과 한 알을 먹었을 때 섭취하는 당분은 <span class="qti-ext-mathfield" data-latex="24">24</span>그램, 여기서 얻을 수 있는 열량은 <span class="qti-ext-mathfield" data-latex="96">96</span>킬로칼로리밖에 안 됩니다. 
@@ -846,6 +865,16 @@ export const LOCAL_ITEMS: Record<string, QuestionItem> = {
     settings: null,
     feedbacks: [],
   },
+  quiz_math_blank_high: {
+    id: -28,
+    qtiIdentifier: "quiz_math_blank_high",
+    title: "수식 빈칸 고등",
+    type: ITEM_TYPE.SRQ,
+    qtiXml: MATH_KEYBOARD_HIGH_XML,
+    correctAnswer: { RESPONSE: ["3x^2"] },
+    settings: null,
+    feedbacks: [],
+  },
   i_8xhmbugp1csipoiq: {
     id: -27,
     qtiIdentifier: "i_8xhmbugp1csipoiq",
@@ -1222,6 +1251,11 @@ export const LOCAL_SAMPLE_ITEMS: SampleItem[] = [
     type: ITEM_TYPE.SRQ,
     label: "육각뿔 단답 · 수식입력 (SRQ)",
     qtiIdentifier: "i_hi3zlxp01bpqpkpl",
+  },
+  {
+    type: ITEM_TYPE.SRQ,
+    label: "고등 수식 키패드 (SRQ)",
+    qtiIdentifier: "quiz_math_blank_high",
   },
   {
     type: ITEM_TYPE.SRQ,

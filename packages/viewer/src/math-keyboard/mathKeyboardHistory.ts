@@ -1,4 +1,4 @@
-import type { MathLevel } from "./mathLevels";
+import { MATH_LEVEL_CONFIG, type MathLevel } from "./mathLevels";
 import type { MathTab } from "./mathSymbols";
 
 const STORAGE_PREFIX = "rqti:math-keyboard";
@@ -16,6 +16,31 @@ export interface MathKeyboardPosition {
 
 export interface MathKeyboardHistory {
   recentKeyIds?: string[];
+  activeTab?: MathKeyboardTab;
+}
+
+const STORED_TABS = new Set<string>([
+  RECENT_TAB,
+  "basic",
+  "algebra",
+  "calculus",
+  "geometry",
+  "characters",
+  "setMatrix",
+  "statistics",
+]);
+
+function isStoredTab(value: unknown): value is MathKeyboardTab {
+  return typeof value === "string" && STORED_TABS.has(value);
+}
+
+/** 저장된 탭이 그 학교급에 없으면 기본 탭. */
+export function resolveMathKeyboardTab(level: MathLevel, tab: string | undefined): MathKeyboardTab {
+  if (tab === RECENT_TAB) return RECENT_TAB;
+  if (tab && (MATH_LEVEL_CONFIG[level].tabs as readonly string[]).includes(tab)) {
+    return tab as MathKeyboardTab;
+  }
+  return "basic";
 }
 
 export function mathKeyboardHistoryKey(level: MathLevel, historyScope?: string): string {
@@ -40,6 +65,7 @@ function sanitizeHistory(raw: unknown): MathKeyboardHistory {
       .filter((id): id is string => typeof id === "string" && id.length > 0)
       .slice(0, MAX_RECENT_KEY_IDS);
   }
+  if (isStoredTab(value.activeTab)) history.activeTab = value.activeTab;
   return history;
 }
 

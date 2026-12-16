@@ -14,9 +14,13 @@ import "mathlive";
 import { createPortal } from "react-dom";
 import MathJaxRenderer from "../components/MathJaxRenderer";
 import { cn } from "../lib/utils";
+import { type MatrixHover, MatrixSizePopover } from "./MatrixSizePopover";
+import { buildMatrixLatex } from "./highSchoolSymbols";
 import {
   type MathFieldSelection,
+  ensureAccentSelectionStyle,
   insertIntoMathField,
+  latexForMathFieldEditing,
   normalizeCommittedMathLatex,
   runMathFieldCommand,
 } from "./mathFieldEditing";
@@ -28,6 +32,7 @@ import {
   RECENT_TAB,
   pushRecentKeyId,
   readMathKeyboardHistory,
+  resolveMathKeyboardTab,
   writeMathKeyboardHistory,
 } from "./mathKeyboardHistory";
 import { MATH_LEVEL_CONFIG, type MathLevel } from "./mathLevels";
@@ -264,19 +269,40 @@ function replaceMathInputErrorText(host: ParentNode | null) {
 
 /** 빈 칸과 MathLive placeholder를 사각형으로 바꿔 닫힌 칸 너비를 유지한다. */
 function latexForInputMathJax(latex: string): string {
-  return latex
-    .replace(/\\placeholder(?:\[[^\]]*\])?\{[^}]*\}/g, "\\square")
-    .replace(/#\?/g, "\\square")
-    .replace(/\{\}/g, "{\\square}");
+  return (
+    latex
+      .replace(/\\placeholder(?:\[[^\]]*\])?\{[^}]*\}/g, "\\square")
+      .replace(/#\?/g, "\\square")
+      // `{}_{n}P_{r}`처럼 왼쪽 첨자의 밑으로 붙인 빈 그룹은 빈 칸이 아니므로 사각형으로 바꾸지 않는다.
+      .replace(/\{\}(?![_^])/g, "{\\square}")
+  );
 }
 
 function historyToState(level: MathLevel, historyScope?: string) {
   const history = readMathKeyboardHistory(level, historyScope);
   return {
-    activeTab: "basic" as const,
+    activeTab: resolveMathKeyboardTab(level, history.activeTab),
     recentKeyIds: (history.recentKeyIds ?? []).slice(0, MAX_RECENT_KEY_IDS),
     position: null,
   };
+}
+
+const MATRIX_POPOVER_WIDTH = 140;
+const MATRIX_POPOVER_HEIGHT = 156;
+
+function placeMatrixPopover(button: HTMLButtonElement): { top: number; left: number } {
+  const rect = button.getBoundingClientRect();
+  const margin = 8;
+  let left = rect.left;
+  let top = rect.bottom + 6;
+  if (left + MATRIX_POPOVER_WIDTH > window.innerWidth - margin) {
+    left = window.innerWidth - MATRIX_POPOVER_WIDTH - margin;
+  }
+  if (left < margin) left = margin;
+  if (top + MATRIX_POPOVER_HEIGHT > window.innerHeight - margin) {
+    top = Math.max(margin, rect.top - MATRIX_POPOVER_HEIGHT - 6);
+  }
+  return { top, left };
 }
 
 /** 임베디드 칸이 호스트에 알리는 렌더 크기(px). 값이 없으면 0. */
@@ -304,12 +330,14 @@ export interface MathKeyboardProps {
   ariaLabel?: string;
   placeholder?: string;
   /**
+   * 썸네일 빈 칸의 크기만 잡는 정답. 보이는 값은 비우고, 조판 크기만 칸에 반영한다.
+   */
+  measureValue?: string;
+  /**
    * 저장 문자열 상한. text-entry만 넘긴다.
    * 없으면 길이를 자르지 않는다.
    */
   maxLength?: number;
-  /** 값이 비어 있을 때 칸 크기만 잡는 정답. 썸네일만 넘긴다. */
-  measureValue?: string;
 }
 
 export function MathKeyboard({
@@ -326,8 +354,8 @@ export function MathKeyboard({
   onContentSize,
   ariaLabel,
   placeholder,
-  maxLength,
   measureValue = "",
+  maxLength,
 }: MathKeyboardProps) {
   const config = MATH_LEVEL_CONFIG[level];
 
@@ -364,20 +392,27 @@ export function MathKeyboard({
   const [position, setPosition] = useState<MathKeyboardPosition | null>(initialHistory.position);
   const [caseMode, setCaseMode] = useState<"lower" | "shift" | "caps">("lower");
   const [letterMode, setLetterMode] = useState<"abc" | "greek">("abc");
+  const [matrixPicker, setMatrixPicker] = useState<{
+    top: number;
+    left: number;
+    keyId: string;
+  } | null>(null);
+  const [matrixHover, setMatrixHover] = useState<MatrixHover | null>(null);
 
   const persistRef = useRef({
     level,
     historyScope,
     recentKeyIds,
+    activeTab,
   });
 
   const persist = (patch: Partial<MathKeyboardHistory>) => {
-    if (patch.recentKeyIds === undefined) return;
     const current = persistRef.current;
     writeMathKeyboardHistory(
       current.level,
       {
         recentKeyIds: current.recentKeyIds,
+        activeTab: current.activeTab,
         ...patch,
       },
       current.historyScope
@@ -393,6 +428,8 @@ export function MathKeyboard({
     setRecentKeyIds(next.recentKeyIds);
     setDrawerOpen(false);
     setPosition(next.position);
+    setMatrixPicker(null);
+    setMatrixHover(null);
   }
 
   const keysById = useMemo(() => {
@@ -439,6 +476,7 @@ export function MathKeyboard({
       level,
       historyScope,
       recentKeyIds,
+      activeTab,
     };
     valueRef.current = value;
     editingRef.current = editing;
@@ -448,8 +486,16 @@ export function MathKeyboard({
 
   useEffect(() => {
     const field = fieldRef.current;
-    if (!field || field.value === localLatex) return;
-    field.value = localLatex;
+    if (!field) return;
+    const next = latexForMathFieldEditing(localLatex);
+    // MathLive가 placeholder를 다시 쓰므로, 슬롯 정규화 결과가 같으면 덮어쓰지 않는다.
+    if (
+      normalizeCommittedMathLatex(latexForMathFieldEditing(field.value)) ===
+      normalizeCommittedMathLatex(next)
+    ) {
+      return;
+    }
+    field.value = next;
   }, [localLatex]);
 
   /** 조판된 수식(mjx-math)만 잰다. 조판 전 원문 글자 폭으로 호스트가 튀지 않게 한다. */
@@ -528,6 +574,8 @@ export function MathKeyboard({
   const endEditing = useCallback(() => {
     setCaseMode("lower");
     setLetterMode("abc");
+    setMatrixPicker(null);
+    setMatrixHover(null);
     editingRef.current = false;
     keyboardOpenRef.current = false;
     closingRef.current = false;
@@ -767,6 +815,10 @@ export function MathKeyboard({
 
   const handleRightKey = (key: MiddleSchoolPadKey) => {
     if (key.empty) return;
+    if (key.command === "submit") {
+      applyPreviewAndClose();
+      return;
+    }
     const field = fieldRef.current;
     if (!field) return;
     if (key.command) {
@@ -809,19 +861,83 @@ export function MathKeyboard({
     }
   };
 
-  const handleLeftKey = (item: MathKey) => {
-    insertLatex(item.insert);
-    const nextIds = pushRecentKeyId(recentKeyIds, item.id);
+  const rememberKey = (id: string) => {
+    const nextIds = pushRecentKeyId(recentKeyIds, id);
     setRecentKeyIds(nextIds);
     persist({ recentKeyIds: nextIds });
   };
 
+  const handleLeftKey = (item: MathKey, button: HTMLButtonElement) => {
+    if (item.picker === "matrix") {
+      setMatrixHover(null);
+      setMatrixPicker((current) =>
+        current ? null : { ...placeMatrixPopover(button), keyId: item.id }
+      );
+      return;
+    }
+    setMatrixPicker(null);
+    setMatrixHover(null);
+    insertLatex(item.insert);
+    rememberKey(item.id);
+  };
+
+  const insertMatrix = (rows: number, cols: number) => {
+    const keyId = matrixPicker?.keyId;
+    insertLatex(buildMatrixLatex(rows, cols));
+    if (keyId) rememberKey(keyId);
+    setMatrixPicker(null);
+    setMatrixHover(null);
+  };
+
   const handleTabClick = (tab: MathKeyboardTab) => {
+    if (suppressTabClickRef.current) return;
     setActiveTab(tab);
+    setMatrixPicker(null);
+    setMatrixHover(null);
+    persist({ activeTab: tab });
+  };
+
+  const onTabsPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    tabDragRef.current = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      scroll: event.currentTarget.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const onTabsPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = tabDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 4) return;
+      drag.moved = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    event.currentTarget.scrollLeft = drag.scroll - dx;
+  };
+
+  const onTabsPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = tabDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.moved) {
+      suppressTabClickRef.current = true;
+      window.setTimeout(() => {
+        suppressTabClickRef.current = false;
+      }, 0);
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    tabDragRef.current = null;
   };
 
   const handleDrawerToggle = () => {
     setDrawerOpen((open) => !open);
+    setMatrixPicker(null);
+    setMatrixHover(null);
   };
 
   const placeDraggedPanel = (
@@ -885,6 +1001,13 @@ export function MathKeyboard({
 
   const tabsTrackRef = useRef<HTMLDivElement | null>(null);
   const detachTabsScrollRef = useRef<(() => void) | null>(null);
+  const tabDragRef = useRef<{
+    pointerId: number;
+    x: number;
+    scroll: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressTabClickRef = useRef(false);
   const bindTabsScroll = useCallback((el: HTMLDivElement | null) => {
     detachTabsScrollRef.current?.();
     detachTabsScrollRef.current = el ? attachWheelScroll(el, "x") : null;
@@ -916,15 +1039,45 @@ export function MathKeyboard({
       key={item.id}
       type="button"
       className={cn("qti-ext-mlk-key", item.cols === 2 && "qti-ext-mlk-key--wide")}
-      aria-label={item.group}
+      aria-label={item.picker === "matrix" ? "행렬 크기 선택" : item.group}
       onPointerDown={(event) => event.preventDefault()}
-      onClick={() => handleLeftKey(item)}
+      onClick={(event) => handleLeftKey(item, event.currentTarget)}
     >
-      {item.labelType === "text" ? (
+      {item.picker === "matrix" ? (
+        <span className="qti-ext-mlk-matrix-icon" aria-hidden="true">
+          <span className="qti-ext-mlk-matrix-icon-paren">(</span>
+          <span className="qti-ext-mlk-matrix-icon-grid">
+            <span />
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="qti-ext-mlk-matrix-icon-paren">)</span>
+        </span>
+      ) : item.id === "pm" || item.id === "mp" ? (
+        <span
+          className={cn("qti-ext-mlk-pm", item.id === "mp" && "qti-ext-mlk-pm--mp")}
+          aria-hidden="true"
+        >
+          <span>{item.id === "pm" ? "+" : "−"}</span>
+          <span>{item.id === "pm" ? "−" : "+"}</span>
+        </span>
+      ) : item.labelType === "text" ? (
         <span className="qti-ext-mlk-key-text">{item.label}</span>
       ) : (
-        <span className="qti-ext-mlk-key-math">
-          <MathJaxRenderer latex={item.label} displayStyle={false} dynamic={false} />
+        <span
+          className={cn(
+            "qti-ext-mlk-key-math",
+            item.id === "sum-bound" && "qti-ext-mlk-key-math--sum",
+            item.id === "lim-to" && "qti-ext-mlk-key-math--lim"
+          )}
+        >
+          <MathJaxRenderer
+            latex={item.label}
+            // ∑/lim은 \limits + displaystyle로 위·아래 한계를 쌓는다.
+            displayStyle={item.id === "sum-bound" || item.id === "lim-to"}
+            dynamic={false}
+          />
         </span>
       )}
     </button>
@@ -954,8 +1107,10 @@ export function MathKeyboard({
     field.macros = {
       ...field.macros,
       sslash: { def: "\\mathbin{/\\!/}", args: 0 },
-      // 키와 같은 ∽(U+223D). \backsim은 물결로 그려진다. expand: false라 저장 명령은 \sim.
+      // 키와 같은 ∽(U+223D). expand: false라 저장 명령은 \sim.
       sim: { def: '\\char"223D', args: 0, expand: false },
+      // 한국 교육과정 명제 부정 ～(U+FF5E). expand: false라 저장 명령은 \neg.
+      neg: { def: '\\mathord{\\char"FF5E}', args: 0, expand: false },
     };
     el.onScrollIntoView = () => {
       if (previewScrollFrameRef.current !== null) {
@@ -972,8 +1127,9 @@ export function MathKeyboard({
     };
     if (field.dataset.bound === "1") return;
     field.dataset.bound = "1";
+    ensureAccentSelectionStyle(el.shadowRoot);
     el.className = "qti-ext-math-keyboard-field qti-ext-math-keyboard-preview-field";
-    el.value = valueRef.current;
+    el.value = latexForMathFieldEditing(valueRef.current);
   }, []);
 
   const mathFieldNode = (
@@ -1278,7 +1434,15 @@ export function MathKeyboard({
                 <div className="qti-ext-math-keyboard-drawer-inner">
                   <div className="qti-ext-math-keyboard-keyboard">
                     <div className="qti-ext-mlk-tabs">
-                      <div className="qti-ext-mlk-tabs-track" role="tablist" ref={bindTabsScroll}>
+                      <div
+                        className="qti-ext-mlk-tabs-track"
+                        role="tablist"
+                        ref={bindTabsScroll}
+                        onPointerDown={onTabsPointerDown}
+                        onPointerMove={onTabsPointerMove}
+                        onPointerUp={onTabsPointerEnd}
+                        onPointerCancel={onTabsPointerEnd}
+                      >
                         {drawerTabs.map((tab) => (
                           <button
                             key={tab.id}
@@ -1344,7 +1508,7 @@ export function MathKeyboard({
                       key={key.id}
                       type="button"
                       className="qti-ext-math-keyboard-right-key"
-                      aria-label={key.label}
+                      aria-label={key.id === "enter" ? "입력" : key.label}
                       onPointerDown={(event) => {
                         if (key.id === "backspace") onBackspacePointerDown(event);
                         else event.preventDefault();
@@ -1381,6 +1545,15 @@ export function MathKeyboard({
                 )}
               </div>
             </div>
+            {matrixPicker ? (
+              <MatrixSizePopover
+                top={matrixPicker.top}
+                left={matrixPicker.left}
+                hover={matrixHover}
+                onHover={setMatrixHover}
+                onSelect={insertMatrix}
+              />
+            ) : null}
           </div>
           </div>,
           document.body

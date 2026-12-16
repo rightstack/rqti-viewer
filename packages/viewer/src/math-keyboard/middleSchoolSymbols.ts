@@ -36,7 +36,8 @@ export const MIDDLE_SCHOOL_BASIC_KEYS: readonly MathKey[] = [
     tab: "basic",
     group: "연산",
     insert: "\\pm",
-    label: "\\pm",
+    label: "±",
+    labelType: "text",
   }),
   key({
     id: "percent",
@@ -348,7 +349,7 @@ export interface MiddleSchoolPadKey {
 export const MIDDLE_SCHOOL_PAD_KEYS: readonly MiddleSchoolPadKey[] = [
   { id: "left", label: "<", command: "moveToPreviousChar" },
   { id: "right", label: ">", command: "moveToNextChar" },
-  { id: "spacer", label: "", empty: true },
+  { id: "enter", label: "↵", command: "submit" },
   { id: "backspace", label: "⌫", command: "deleteBackward" },
   { id: "7", label: "7", insert: "7" },
   { id: "8", label: "8", insert: "8" },

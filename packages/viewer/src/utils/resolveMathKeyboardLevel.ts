@@ -1,11 +1,10 @@
 import type { MathLevel } from "../math-keyboard/mathLevels";
 
-/** `data-school-level`. `m`만 중학교 키보드. */
+/** `data-school-level`. `m`은 중학교, `h`는 고등학교 키보드. */
 export function resolveSchoolLevel(element: Element): MathLevel | null {
   const school = element.getAttribute("data-school-level");
   if (school === "m") return "middle";
-  // TODO: 고등 추가 시 주석 제거 및 고등 키보드 구현 후 주석 제거
-  // if (school === "h") return "high";
+  if (school === "h") return "high";
   return null;
 }
 

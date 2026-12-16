@@ -187,6 +187,14 @@
   display: inline;
 }
 
+/* MathJax 기본값은 mjx-math { text-align: left }다.
+   칸의 text-align: center는 여기까지 내려오지 않아, 값이 있는 식만 칸 가운데로 덮는다. */
+.qti-ext-math-keyboard-shell:not(.qti-ext-math-keyboard-shell--empty) :is(mjx-container, mjx-math),
+.qti-ext-math-keyboard-display:not(.qti-ext-math-keyboard-shell--empty)
+  :is(mjx-container, mjx-math) {
+  text-align: center;
+}
+
 .qti-ext-math-keyboard-field-empty {
   display: block;
 
@@ -338,12 +346,16 @@
   );
   --qti-ext-mlk-edge: 2px;
 
-  /* 스크롤바 폭은 예약하지 않는다. 넘칠 때만 오른쪽에 스크롤바가 뜬다. */
-  --qti-ext-mlk-width: calc(var(--qti-ext-mlk-pad-width) + var(--qti-ext-mlk-edge));
+  /* scrollbar-width: thin 이 차지하는 폭. 4열 키가 스크롤바에 가리지 않게 서랍 폭에 포함한다. */
+  --qti-ext-mlk-scrollbar: 11px;
+  --qti-ext-mlk-width: calc(
+    var(--qti-ext-mlk-pad-width) + var(--qti-ext-mlk-edge) + var(--qti-ext-mlk-scrollbar)
+  );
   --qti-ext-mlk-height: calc(
     var(--qti-ext-mlk-right-rows) * var(--qti-ext-mlk-key-size) +
       (var(--qti-ext-mlk-right-rows) - 1) * var(--qti-ext-mlk-key-gap)
   );
+
   /* border-box라 테두리 2px도 폭에 포함한다. 닫힘 간격은 서랍 margin-right로 전환돼 gap을 0으로 접는다. */
   --qti-ext-mlk-closed-width: calc(
     2 * var(--qti-ext-mlk-border) + 2 * var(--qti-ext-mlk-pad-x) + var(--qti-ext-mlk-toggle-size) +
@@ -731,7 +743,7 @@
   background: #e5e7eb;
 }
 
-/* 탭 버튼 가로 스크롤(스크롤바 숨김). flex 1 1 auto + min-width 0이어야 내용 폭으로 안 늘고 스크롤된다. */
+/* 탭 버튼 가로 스크롤. flex 1 1 auto + min-width 0이어야 내용 폭으로 안 늘고 스크롤된다. */
 .qti-ext-mlk-tabs-track {
   display: flex;
   overflow-x: auto;
@@ -743,15 +755,21 @@
 
   min-width: 0;
 
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x;
+
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
 }
 
 .qti-ext-mlk-tabs-track::-webkit-scrollbar {
-  display: none;
+  height: 4px;
+}
 
-  width: 0;
-  height: 0;
+.qti-ext-mlk-tabs-track::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background: #cbd5e1;
 }
 
 .qti-ext-mlk-tab {
@@ -804,6 +822,7 @@
   min-width: 0;
   min-height: 0;
   scrollbar-color: #cbd5e1 transparent;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
 
@@ -888,6 +907,15 @@
   max-height: 100%;
 
   transform: scale(0.8);
+  transform-origin: center;
+}
+
+/* ∑_{□=□}^{□}{□}: 위·아래·오른쪽 칸이 키 안에 들어가도록 축소 */
+.qti-ext-mlk-key-math--sum {
+  max-width: none;
+  max-height: none;
+
+  transform: scale(0.5);
   transform-origin: center;
 }
 
@@ -1094,4 +1122,135 @@
   margin: 0 !important;
 
   font-size: 1em;
+}
+
+.qti-ext-mlk-matrix-icon {
+  display: inline-flex;
+
+  align-items: center;
+  gap: 1px;
+
+  line-height: 1;
+}
+
+.qti-ext-mlk-matrix-icon-paren {
+  font-size: 1.15em;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.qti-ext-mlk-matrix-icon-grid {
+  display: grid;
+
+  gap: 2px;
+  grid-template-columns: repeat(2, 0.34rem);
+}
+
+.qti-ext-mlk-matrix-icon-grid > span {
+  box-sizing: border-box;
+  width: 0.34rem;
+  height: 0.34rem;
+
+  border: 1.5px solid currentcolor;
+  border-radius: 1px;
+}
+
+/* ±·∓: +/−를 CSS로 쌓아 OS 유니코드 글리프 편차를 피한다.
+   matrix-icon-grid > span 뒤에 둬 no-descending-specificity를 지킨다. */
+.qti-ext-mlk-pm {
+  display: inline-flex;
+
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+
+  width: 1em;
+
+  font-size: calc(var(--qti-ext-mlk-key-font) * 0.9);
+  font-weight: 300;
+  line-height: 0.7;
+}
+
+/* ∓만 위 막대(−) 글리프 여백 때문에 아래로 치우쳐 보여 보정 */
+.qti-ext-mlk-pm--mp {
+  transform: translateY(-0.12em);
+}
+
+.qti-ext-mlk-pm > span {
+  display: block;
+
+  width: 100%;
+
+  line-height: 0.7;
+  text-align: center;
+}
+
+.qti-ext-mlk-pm > span + span {
+  margin-top: -0.36em;
+}
+
+.qti-ext-mlk-matrix-popover {
+  position: fixed;
+  z-index: 2;
+
+  display: flex;
+  overflow: auto;
+
+  flex-direction: column;
+  gap: 8px;
+
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(92vw, 320px);
+  max-height: min(70vh, 360px);
+  padding: 10px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  background: #ffffff;
+  box-shadow:
+    0 8px 24px rgb(15 23 42 / 0.12),
+    0 2px 6px rgb(15 23 42 / 0.06);
+}
+
+.qti-ext-mlk-matrix-caption {
+  margin: 0;
+
+  color: #334155;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.qti-ext-mlk-matrix-grid {
+  display: grid;
+
+  gap: 3px;
+
+  /* MATRIX_PICKER_MAX(10)과 동일 */
+  grid-template-columns: repeat(10, 1.15rem);
+
+  margin-inline: auto;
+}
+
+.qti-ext-mlk-matrix-cell {
+  box-sizing: border-box;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 3px;
+
+  background: #ffffff;
+
+  cursor: pointer;
+}
+
+.qti-ext-mlk-matrix-cell--active {
+  border-color: #93c5fd;
+
+  background: #dbeafe;
 }
