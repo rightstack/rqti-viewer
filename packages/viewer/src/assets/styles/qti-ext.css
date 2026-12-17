@@ -667,10 +667,17 @@
 /* ========================================
              TFQ Row - 버튼 내부 flex, 이미지 OX 노출
              ======================================== */
+.qti-ext-tfq-buttons {
+  @apply rqti:my-2.5 rqti:flex rqti:items-center rqti:justify-center rqti:gap-4;
+}
+
+.qti-ext-tfq-buttons .qti-ext-choice-button,
 .tfq-buttons .qti-ext-choice-button {
   @apply rqti:flex rqti:items-center rqti:gap-2;
 }
 
+.qti-ext-tfq-buttons .qti-ext-choice-button img,
+.qti-ext-tfq-buttons img.qti-ext-image,
 .tfq-buttons .qti-ext-choice-button img,
 .tfq-buttons img.qti-ext-image {
   @apply rqti:h-auto rqti:max-w-full rqti:object-contain;

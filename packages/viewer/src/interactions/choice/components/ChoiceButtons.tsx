@@ -31,7 +31,7 @@ export const ChoiceButtons = ({
 
   return (
     <div
-      className="rqti:flex rqti:items-center rqti:justify-center rqti:gap-4"
+      className="qti-ext-tfq-buttons"
       style={getOrientationStyle(effectiveOrientation, stacking)}
     >
       {choices.map((choice) => {
